@@ -255,6 +255,13 @@ window.addEventListener('DOMContentLoaded', () => {
         renderer.render(scene, camera);
     }
     animate();
+
+    window.addEventListener('resize', () => {
+        const newW = canvas.parentElement.offsetWidth || 400;
+        camera.aspect = newW / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(newW, h);
+    });
 })();
 
 // ==========================================
@@ -380,21 +387,27 @@ function animateSkillBars() {
 // ==========================================
 // 8. COUNTER ANIMATION
 // ==========================================
+function formatCounterValue(val, format) {
+    return format === 'comma' ? val.toLocaleString('en-US') : String(val);
+}
+
 function animateCounters() {
     const counters = document.querySelectorAll('[data-target]');
     counters.forEach(counter => {
-        const target = parseInt(counter.getAttribute('data-target'));
-        const duration = 2000;
+        const target = parseInt(counter.getAttribute('data-target'), 10);
+        const suffix = counter.getAttribute('data-suffix') || '';
+        const format = counter.getAttribute('data-format') || '';
+        const duration = 1600;
         const step = target / (duration / 16);
         let current = 0;
-        
+
         const timer = setInterval(() => {
             current += step;
             if (current >= target) {
-                counter.textContent = target + '+';
+                counter.textContent = formatCounterValue(target, format) + suffix;
                 clearInterval(timer);
             } else {
-                counter.textContent = Math.floor(current);
+                counter.textContent = formatCounterValue(Math.floor(current), format);
             }
         }, 16);
     });
@@ -428,21 +441,43 @@ function handleSubmit(e) {
     e.preventDefault();
     const btn = document.getElementById('submit-btn');
     const successMsg = document.getElementById('form-success');
-    
+    const name = document.getElementById('name').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const subjectInput = document.getElementById('subject').value.trim();
+    const message = document.getElementById('message').value.trim();
+
+    const mailSubject = subjectInput || `Portfolio Contact from ${name}`;
+    const mailBody = `Name: ${name}\nEmail: ${email}\n\n${message}`;
+    const mailtoUrl = `mailto:yogananda1585@gmail.com?subject=${encodeURIComponent(mailSubject)}&body=${encodeURIComponent(mailBody)}`;
+
     btn.disabled = true;
-    btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:18px;height:18px;animation:spin 1s linear infinite"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg> Sending...';
-    
+    btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:18px;height:18px;animation:spin 1s linear infinite"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg> Opening Mail...';
+
+    window.location.href = mailtoUrl;
+
     setTimeout(() => {
         btn.disabled = false;
         btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:18px;height:18px"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg> <span>Send Message</span>';
-        
+
         if (successMsg) {
             successMsg.classList.remove('hidden');
-            setTimeout(() => successMsg.classList.add('hidden'), 4000);
+            setTimeout(() => successMsg.classList.add('hidden'), 6000);
         }
-        
+
         document.getElementById('contact-form').reset();
-    }, 1500);
+    }, 600);
+}
+
+const copyEmailBtn = document.getElementById('copy-email-btn');
+if (copyEmailBtn) {
+    copyEmailBtn.addEventListener('click', () => {
+        if (navigator.clipboard) {
+            navigator.clipboard.writeText('yogananda1585@gmail.com').then(() => {
+                copyEmailBtn.textContent = 'Copied!';
+                setTimeout(() => { copyEmailBtn.textContent = 'Copy Email'; }, 2000);
+            });
+        }
+    });
 }
 
 // ==========================================
@@ -465,7 +500,7 @@ document.head.appendChild(style);
         'Generative AI Enthusiast',
         'LLM & RAG Developer',
         'Multi-Agent System Builder',
-        'Python Developer',
+        'Python & TypeScript Developer',
         'CS & AI Engineering Student'
     ];
     

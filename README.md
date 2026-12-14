@@ -2,10 +2,13 @@
 
 [![GitHub](https://img.shields.io/badge/GitHub-yogananda151-181717?style=flat&logo=github)](https://github.com/yogananda151)
 [![LeetCode](https://img.shields.io/badge/LeetCode-yogananda151-FFA116?style=flat&logo=leetcode)](https://leetcode.com/u/yogananda151/)
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-Profile-0A66C2?style=flat&logo=linkedin)](https://linkedin.com)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-Yogananda--Reddy-0A66C2?style=flat&logo=linkedin)](https://www.linkedin.com/in/yogananda-reddy/)
+[![Live Site](https://img.shields.io/badge/Live-Portfolio-8B5CF6?style=flat)](https://yogananda151.github.io/Yoga_Portfolio/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-> A modern, interactive, and high-performance 3D developer portfolio showcasing work in **Computer Science, Artificial Intelligence, Generative AI, LLMs, and Multi-Agent Systems**.
+> A modern, interactive, and high-performance 3D developer portfolio showcasing work in **Computer Science, Artificial Intelligence, Generative AI, LLMs, RAG, Multi-Agent Systems, and Full-Stack Engineering**.
+
+**Live Portfolio:** [https://yogananda151.github.io/Yoga_Portfolio/](https://yogananda151.github.io/Yoga_Portfolio/)
 
 ---
 
@@ -18,12 +21,12 @@
   - Custom cursor glow and trailing particles.
 
 - **Interactive Showcase**:
-  - **Projects Section**: Interactive glassmorphism project cards with live demo & GitHub repository links.
-  - **Skills & Tech Stack**: Categorized skill pills with animated progress bars (AI/ML, Core Languages, Web & Cloud, Tools).
+  - **Projects Section**: Interactive glassmorphism project cards for **Multi-Agent AI System**, **Smart EVM**, and **Spectral Imputation** with direct GitHub repository links and key metrics.
+  - **Skills & Tech Stack**: Categorized skill bars and technology tags covering Python, TypeScript, Java SE, SQL, React, Node.js, FastAPI, Flask, REST APIs, MySQL, MongoDB, Scikit-learn, NumPy, Pandas, Matplotlib, LLMs, Git, and GitHub.
   - **Interest Areas**: Custom animated SVG vector badges with micro-interactions and tailored glowing states.
-  - **LeetCode & GitHub Integrations**: Live stats counter, problems solved, and direct coding profile links.
-  - **Education & Experience Timeline**: Vertical timeline detailing academic milestones at Amrita Vishwa Vidyapeetham.
-  - **Contact Section**: Direct email links, phone, location, and social links with hover micro-interactions.
+  - **LeetCode & GitHub Integrations**: Updated stats (270 DSA problems solved, 1,698 contest rating, 15+ GitHub repositories) and direct coding profile links.
+  - **Education Timeline**: Vertical timeline detailing academic milestones at Amrita Vishwa Vidyapeetham (2024 – 2028) and Narayana Junior College (2022 – 2024).
+  - **Contact Section**: Prefilled email compose form, one-click copy email, phone, LinkedIn, LeetCode, and location details.
 
 ---
 
@@ -87,6 +90,7 @@ To make your portfolio live on GitHub Pages:
 
 - **Name**: K Yogananda Reddy
 - **Email**: [yogananda1585@gmail.com](mailto:yogananda1585@gmail.com)
+- **LinkedIn**: [Yogananda-Reddy](https://www.linkedin.com/in/yogananda-reddy/)
 - **GitHub**: [@yogananda151](https://github.com/yogananda151)
 - **LeetCode**: [@yogananda151](https://leetcode.com/u/yogananda151/)
 - **Location**: Kadapa, Andhra Pradesh, India

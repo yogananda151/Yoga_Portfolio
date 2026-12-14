@@ -858,6 +858,8 @@ section, nav, footer {
     overflow: hidden;
     transition: var(--transition);
     cursor: default;
+    display: flex;
+    flex-direction: column;
 }
 
 .project-card:hover {
@@ -923,10 +925,28 @@ section, nav, footer {
 .card-action-btn svg { width: 16px; height: 16px; }
 
 .project-title {
-    font-size: 1.15rem;
+    font-size: 1.2rem;
     font-weight: 700;
     margin-bottom: 10px;
     color: var(--text-primary);
+}
+
+.project-metrics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 14px;
+}
+
+.metric-chip {
+    padding: 3px 10px;
+    background: rgba(34, 211, 238, 0.08);
+    border: 1px solid rgba(34, 211, 238, 0.25);
+    border-radius: 6px;
+    font-size: 0.72rem;
+    font-family: var(--font-mono);
+    color: var(--accent-cyan);
+    letter-spacing: 0.02em;
 }
 
 .project-desc {
@@ -934,12 +954,46 @@ section, nav, footer {
     font-size: 0.9rem;
     line-height: 1.7;
     margin-bottom: 20px;
+    flex: 1;
 }
 
 .project-tags {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
+    margin-bottom: 18px;
+}
+
+.project-footer {
+    padding-top: 14px;
+    border-top: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+}
+
+.project-repo-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--accent-blue);
+    transition: var(--transition);
+}
+
+.project-repo-link svg {
+    width: 15px;
+    height: 15px;
+    transition: transform 0.25s ease;
+}
+
+.project-repo-link:hover {
+    color: var(--accent-purple);
+}
+
+.project-repo-link:hover svg {
+    transform: translate(2px, -2px);
 }
 
 .tag {
@@ -1089,6 +1143,8 @@ section, nav, footer {
 
 .skill-category-card {
     padding: 28px;
+    display: flex;
+    flex-direction: column;
 }
 
 .skill-cat-title {
@@ -1148,6 +1204,15 @@ section, nav, footer {
     width: 20px;
     background: rgba(255,255,255,0.3);
     filter: blur(4px);
+}
+
+.skill-extra-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border-color);
 }
 
 /* Tech Pills */
@@ -1395,6 +1460,13 @@ section, nav, footer {
     margin-bottom: 12px;
 }
 
+.coding-stats-row {
+    display: flex;
+    justify-content: center;
+    gap: 28px;
+    flex-wrap: wrap;
+}
+
 .coding-stat {
     display: flex;
     flex-direction: column;
@@ -1499,6 +1571,27 @@ section, nav, footer {
     text-align: center;
     color: var(--accent-green);
     font-size: 0.9rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.copy-email-inline {
+    padding: 4px 12px;
+    background: rgba(52, 211, 153, 0.15);
+    border: 1px solid rgba(52, 211, 153, 0.4);
+    border-radius: 999px;
+    color: var(--accent-green);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.copy-email-inline:hover {
+    background: rgba(52, 211, 153, 0.25);
 }
 
 .hidden { display: none !important; }
