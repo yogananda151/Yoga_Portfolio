@@ -14,9 +14,13 @@ const THEME_CONFIG = {
     purple: { label: 'Neon Purple', vantaColor: 0x4d7fff },
     cyan: { label: 'Cyber Cyan', vantaColor: 0x22d3ee },
     emerald: { label: 'Emerald AI', vantaColor: 0x10b981 },
+    amber: { label: 'Solar Amber', vantaColor: 0xf59e0b },
+    rose: { label: 'Crimson Rose', vantaColor: 0xf43f5e },
+    arctic: { label: 'Arctic Ice', vantaColor: 0x38bdf8 },
+    aurora: { label: 'Aurora Teal', vantaColor: 0x14b8a6 },
     minimal: { label: 'Clean Focus', vantaColor: 0x60a5fa }
 };
-const THEME_ORDER = ['purple', 'cyan', 'emerald', 'minimal'];
+const THEME_ORDER = ['purple', 'cyan', 'emerald', 'amber', 'rose', 'arctic', 'aurora', 'minimal'];
 let vantaEffect = null;
 
 function escapeHtml(str) {
@@ -84,10 +88,43 @@ function applyTheme(themeName, reinitVanta) {
     if (toggleBtn) {
         toggleBtn.title = `Theme: ${THEME_CONFIG[safeTheme].label}`;
     }
+    document.querySelectorAll('.theme-opt').forEach(opt => {
+        opt.classList.toggle('active', opt.getAttribute('data-theme-choice') === safeTheme);
+    });
     if (reinitVanta) {
         initVanta(safeTheme);
     }
     return safeTheme;
+}
+
+function initThemeMenu() {
+    const toggleBtn = document.getElementById('theme-toggle');
+    const menu = document.getElementById('theme-menu');
+    const pickerWrap = document.getElementById('theme-picker-wrap');
+    if (!toggleBtn || !menu) return;
+
+    const closeMenu = () => {
+        menu.classList.add('hidden');
+        toggleBtn.setAttribute('aria-expanded', 'false');
+    };
+
+    toggleBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const willOpen = menu.classList.contains('hidden');
+        menu.classList.toggle('hidden', !willOpen);
+        toggleBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+    });
+
+    menu.querySelectorAll('.theme-opt').forEach(opt => {
+        opt.addEventListener('click', () => {
+            applyTheme(opt.getAttribute('data-theme-choice'), true);
+            closeMenu();
+        });
+    });
+
+    document.addEventListener('click', (e) => {
+        if (pickerWrap && !pickerWrap.contains(e.target)) closeMenu();
+    });
 }
 
 function cycleTheme() {
@@ -1331,7 +1368,14 @@ function initCommandPalette() {
         { title: 'Open Resume (Yoga_resume.pdf)', type: 'Document', keys: 'resume cv pdf download', run: () => window.open('Yoga_resume.pdf', '_blank', 'noopener,noreferrer') },
         { title: 'Open Developer Terminal (>_)', type: 'Tool', keys: 'terminal cli shell', run: () => openTerminal() },
         { title: 'Open Portfolio AI Copilot', type: 'Assistant', keys: 'ai copilot chat ask', run: () => openCopilot() },
-        { title: 'Switch Theme Preset', type: 'Appearance', keys: 'theme color purple cyan emerald minimal', run: () => cycleTheme() },
+        { title: 'Theme: Neon Purple (Default)', type: 'Appearance', keys: 'theme purple default', run: () => applyTheme('purple', true) },
+        { title: 'Theme: Cyber Cyan', type: 'Appearance', keys: 'theme cyan blue', run: () => applyTheme('cyan', true) },
+        { title: 'Theme: Emerald AI', type: 'Appearance', keys: 'theme emerald green', run: () => applyTheme('emerald', true) },
+        { title: 'Theme: Solar Amber', type: 'Appearance', keys: 'theme amber gold orange', run: () => applyTheme('amber', true) },
+        { title: 'Theme: Crimson Rose', type: 'Appearance', keys: 'theme rose red pink', run: () => applyTheme('rose', true) },
+        { title: 'Theme: Arctic Ice', type: 'Appearance', keys: 'theme arctic ice frost', run: () => applyTheme('arctic', true) },
+        { title: 'Theme: Aurora Teal', type: 'Appearance', keys: 'theme aurora teal gold', run: () => applyTheme('aurora', true) },
+        { title: 'Theme: Clean Focus', type: 'Appearance', keys: 'theme minimal focus dark', run: () => applyTheme('minimal', true) },
         { title: 'Copy Email (yogananda1585@gmail.com)', type: 'Action', keys: 'copy email gmail', run: () => copyText('yogananda1585@gmail.com') }
     ];
 
@@ -1456,7 +1500,7 @@ function initTerminal() {
                 '  leetcode        DSA problems solved & rating\n' +
                 '  github          GitHub profile & top repositories\n' +
                 '  resume          Open Yoga_resume.pdf\n' +
-                '  theme <name>    Switch theme (purple | cyan | emerald | minimal)\n' +
+                '  theme <name>    Switch theme (purple | cyan | emerald | amber | rose | arctic | aurora | minimal)\n' +
                 '  contact         Show email, phone, LinkedIn\n' +
                 '  clear | exit    Clear terminal or close'
             );
@@ -1535,7 +1579,7 @@ function initTerminal() {
                 applyTheme(arg, true);
                 printLine(`Switched theme to ${THEME_CONFIG[arg].label}`, 'ok');
             } else {
-                printLine('Usage: theme purple | cyan | emerald | minimal', 'err');
+                printLine('Usage: theme purple | cyan | emerald | amber | rose | arctic | aurora | minimal', 'err');
             }
         } else if (base === 'clear') {
             output.innerHTML = '';
@@ -1604,63 +1648,321 @@ function initCopilot() {
     const input = document.getElementById('copilot-input');
     if (!fab || !panel || !messagesEl || !form || !input) return;
 
+    function levenshtein(a, b) {
+        if (a === b) return 0;
+        if (Math.abs(a.length - b.length) > 1) return 2;
+        const dp = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+        for (let j = 0; j <= b.length; j++) dp[0][j] = j;
+        for (let i = 1; i <= a.length; i++) {
+            for (let j = 1; j <= b.length; j++) {
+                const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+                dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+            }
+        }
+        return dp[a.length][b.length];
+    }
+
+    const STOP_WORDS = new Set(['what', 'are', 'the', 'is', 'did', 'he', 'his', 'him', 'she', 'they', 'do', 'does', 'can', 'you', 'tell', 'me', 'about', 'for', 'and', 'with', 'in', 'on', 'to', 'of', 'a', 'an', 'give', 'show', 'any', 'all', 'please', 'have', 'has']);
+
+    function tokenize(text) {
+        return text
+            .toLowerCase()
+            .replace(/[^a-z0-9+.#-]+/g, ' ')
+            .trim()
+            .split(/\s+/)
+            .filter(t => t && !STOP_WORDS.has(t));
+    }
+
+    const SPECIFIC_TECH = {
+        python: 'Python (primary language across Multi-Agent Chemistry, Smart EVM, and EvalScribe)',
+        typescript: 'TypeScript (used in the 3-portal Smart EVM React frontend)',
+        fastapi: 'FastAPI (used in Smart EVM & EvalScribe REST APIs with JWT auth)',
+        react: 'React (used for Commissioner, Officer, and EVM Kiosk portals)',
+        pytorch: 'PyTorch (used for U-Net + Swin Transformer vision models & TrOCR pipelines)',
+        qdrant: 'Qdrant (tri-modal vector database with 384D FastEmbed, 128D Swin & 1024D RDKit fingerprints)',
+        opencv: 'OpenCV (YuNet face detection + SFace 128D embeddings in Smart EVM, plus preprocessing in EvalScribe)',
+        mysql: 'MySQL (19-table relational ACID schema in Smart EVM)',
+        mongodb: 'MongoDB (NoSQL document storage)',
+        matlab: 'MATLAB (10 spectral & ML imputation methods in Spectral Imputation)',
+        flask: 'Flask (Python REST microservices)',
+        docker: 'Python, FastAPI, React, TypeScript, MySQL, Qdrant, and Git/GitHub'
+    };
+
     const KB = [
         {
-            keywords: ['agent', 'chemistry', 'mcq', 'qdrant', 'networkx', 'rdkit', 'graphrag', 'pipeline', '4-agent'],
-            answer: 'The Multi-Agent Chemistry Question Generation System uses a 4-agent pipeline combining NetworkX Knowledge Graphs, Qdrant 384D FastEmbed retrieval (RRF), NCERT prompt guardrails, and RDKit/Matplotlib synthesis. It generated 200 MCQs with solutions & diagrams and identified/regenerated ~20 duplicate pairs.',
-            actions: [{ label: 'Open Architecture + Demo', run: () => openProjectModal('multi-agent') }]
+            id: 'greeting',
+            exact: ['hi', 'hello', 'hey', 'greetings', 'namaste', 'hola'],
+            keywords: ['morning', 'evening', 'afternoon'],
+            respond: () => ({
+                title: 'Hello! I’m Yogananda’s Portfolio Copilot',
+                text: 'I can walk you through any part of K. Yogananda Reddy’s work—from his 4-agent chemistry pipeline and biometric Smart EVM to his 7.00 CGPA, tech stack, and LeetCode stats.',
+                bullets: [
+                    'Ask "What projects did he build?" for a full project breakdown',
+                    'Ask "How does Smart EVM verify voters?" for architecture details',
+                    'Ask "Why hire Yogananda?" for role fit & key metrics'
+                ],
+                actions: [
+                    { label: 'View All Projects', run: () => document.getElementById('projects').scrollIntoView({ behavior: 'smooth' }) },
+                    { label: 'Open Resume PDF', run: () => window.open('Yoga_resume.pdf', '_blank', 'noopener,noreferrer') }
+                ]
+            })
         },
         {
-            keywords: ['evm', 'voting', 'election', 'face', 'facial', 'yunet', 'sface', 'mysql', '19', 'vvpat', 'sha', 'fastapi'],
-            answer: 'Smart EVM is a full-stack voting platform with 3 role-specific portals (Commissioner, Polling Officer, Voter Kiosk), a 19-table MySQL relational schema, JWT/RBAC, OpenCV YuNet + 128D SFace biometric matching, SHA-256 integrity verification, and digital VVPAT.',
-            actions: [{ label: 'Open Smart EVM Demo', run: () => openProjectModal('smart-evm') }]
+            id: 'projects_overview',
+            exact: ['project', 'projects', 'work', 'built', 'portfolio', 'works'],
+            keywords: ['project', 'projects', 'built', 'build', 'made', 'created', 'developed', 'done', 'did', 'showcase', 'flagship', 'apps'],
+            respond: () => ({
+                title: 'Key Projects Built by Yogananda',
+                text: 'His resume highlights 3 flagship engineering systems, alongside newer AI & web work on GitHub:',
+                bullets: [
+                    'Multi-Agent Chemistry Question Generation System — 4-agent GraphRAG + Qdrant + RDKit pipeline producing 200 MCQs & regenerating ~20 duplicates.',
+                    'Smart EVM — 3 role portals (FastAPI + React + TypeScript), 19-table MySQL DB, OpenCV YuNet/SFace 128D face auth, SHA-256 VVPAT.',
+                    'Spectral Imputation — 10 time-series reconstruction methods (MATLAB, DCT, K-SVD, PCA, SVR) across 26 cities & 29,531 records.',
+                    'EvalScribe (GitHub) — Handwritten exam evaluation using TrOCR, SBERT, DeBERTa NLI & deterministic scoring (21/21 tests).'
+                ],
+                actions: [
+                    { label: '4-Agent Demo', run: () => openProjectModal('multi-agent') },
+                    { label: 'Smart EVM Demo', run: () => openProjectModal('smart-evm') },
+                    { label: 'Spectral Plot', run: () => openProjectModal('spectral') }
+                ]
+            })
         },
         {
-            keywords: ['spectral', 'imputation', 'matlab', 'dct', 'ksvd', 'k-svd', 'pca', 'svr', 'fir', 'pollution', 'shillong', 'cities'],
-            answer: 'Spectral Imputation benchmarks 10 reconstruction methods (DCT, FIR Filtering, K-SVD, PCA, SVR, interpolation) across air-pollution data for 26 cities and 29,531 records—recording CPU execution times of 0.0001 s to 0.0193 s on the Shillong NO2 dataset.',
-            actions: [{ label: 'Try Signal Visualizer', run: () => openProjectModal('spectral') }]
+            id: 'multi_agent',
+            exact: ['agent', 'agents', 'multi-agent', 'chemistry', 'qdrant', 'networkx', 'rdkit', 'graphrag', 'mcq'],
+            keywords: ['agent', 'multi-agent', 'chemistry', 'mcq', 'mcqs', 'qdrant', 'networkx', 'rdkit', 'graphrag', 'rag', 'sinkhorn', 'duplicate', 'jee'],
+            respond: () => ({
+                title: 'Multi-Agent Chemistry Question Generation System',
+                text: 'A neuro-symbolic 4-agent pipeline engineered to generate syllabus-aligned JEE Main chemistry MCQs without hallucinations or duplicates.',
+                bullets: [
+                    'Agent 1 & 2: Parses syllabus constraints & retrieves context via NetworkX Knowledge Graph + Qdrant 384D FastEmbed RRF.',
+                    'Agent 3 & 4: Injects NCERT guardrails, synthesizes MCQs + RDKit/Matplotlib diagrams, and filters duplicates using U-Net + Swin + Sinkhorn OT.',
+                    'Impact: Generated 200 verified MCQs with automated solutions and regenerated ~20 duplicate question pairs.'
+                ],
+                actions: [
+                    { label: 'Simulate 4-Agent Run', run: () => openProjectModal('multi-agent') },
+                    { label: 'GitHub Repo', run: () => window.open('https://github.com/yogananda151/Multi-agent-system', '_blank', 'noopener,noreferrer') }
+                ]
+            })
         },
         {
-            keywords: ['evalscribe', 'handwritten', 'trocr', 'ocr', 'sbert', 'deberta', 'nli', 'exam'],
-            answer: 'EvalScribe automates evaluation of handwritten theory answers by decoupling OpenCV/TrOCR perception (0.0859 CER with CLAHE + prefix probing), SBERT + DeBERTa NLI grounding, structured LLM assessment, and deterministic rubric scoring (21/21 tests passing).',
-            actions: [{ label: 'Inspect EvalScribe', run: () => openProjectModal('evalscribe') }]
+            id: 'smart_evm',
+            exact: ['evm', 'voting', 'vote', 'election', 'sface', 'yunet', 'vvpat'],
+            keywords: ['evm', 'voting', 'vote', 'election', 'face', 'facial', 'biometric', 'yunet', 'sface', '19-table', 'vvpat', 'sha-256', 'portal', 'portals', 'commissioner'],
+            respond: () => ({
+                title: 'Smart EVM — Full-Stack Biometric Voting Platform',
+                text: 'Centralized electronic voting system managing voters, polling officers, and election commissioners across 3 isolated portals.',
+                bullets: [
+                    'Stack: Python, FastAPI, React, TypeScript, MySQL (19 relational tables), and OpenCV.',
+                    'Biometric Security: OpenCV YuNet 5-point face detection + SFace 128-dimensional embeddings (cosine distance < 0.363).',
+                    'Integrity: JWT + RBAC access control, single-vote database lock, SHA-256 ballot hash, and 7-second Digital VVPAT slip.'
+                ],
+                actions: [
+                    { label: 'Launch Smart EVM Demo', run: () => openProjectModal('smart-evm') },
+                    { label: 'GitHub Repo', run: () => window.open('https://github.com/yogananda151/SEVM_OnlineVotingSystem', '_blank', 'noopener,noreferrer') }
+                ]
+            })
         },
         {
-            keywords: ['cgpa', 'gpa', 'education', 'college', 'amrita', 'narayana', 'degree', 'semester', 'bachelor', 'graduation'],
-            answer: 'Yogananda is pursuing a B.E. in Computer Science and Artificial Intelligence at Amrita Vishwa Vidyapeetham, Coimbatore (2024 – 2028) with a CGPA of 7.00/10 through Semester V. Previously scored 83.8% at Narayana Junior College (2022 – 2024).',
-            actions: [{ label: 'View Education', run: () => document.getElementById('education').scrollIntoView({ behavior: 'smooth' }) }]
+            id: 'spectral',
+            exact: ['spectral', 'imputation', 'matlab', 'dct', 'ksvd', 'k-svd', 'shillong'],
+            keywords: ['spectral', 'imputation', 'matlab', 'dct', 'ksvd', 'k-svd', 'pca', 'svr', 'fir', 'pollution', 'shillong', 'cities', '29531', '26'],
+            respond: () => ({
+                title: 'Spectral Imputation — Air-Pollution Reconstruction',
+                text: 'Time-series data reconstruction framework benchmarking classical, spectral, and ML methods against sensor failures.',
+                bullets: [
+                    'Methods: Evaluated 10 algorithms including DCT, zero-phase FIR Filtering, K-SVD, PCA, SVR, and interpolation.',
+                    'Dataset: Tested across 26 Indian cities and 29,531 daily air-pollution records (Random & Block missing patterns).',
+                    'Speed: CPU execution times ranged from 0.0001 s to 0.0193 s on the Shillong NO2 dataset.'
+                ],
+                actions: [
+                    { label: 'Open Signal Visualizer', run: () => openProjectModal('spectral') },
+                    { label: 'GitHub Repo', run: () => window.open('https://github.com/yogananda151/Spectral_Imputation', '_blank', 'noopener,noreferrer') }
+                ]
+            })
         },
         {
-            keywords: ['skill', 'stack', 'tech', 'python', 'typescript', 'pytorch', 'react', 'flask', 'java', 'sql', 'mongodb', 'llm'],
-            answer: 'Core stack: Python, TypeScript, Java, SQL | React, Node.js, FastAPI, Flask, REST APIs | PyTorch, Scikit-learn, NumPy, Pandas, Matplotlib, LLMs | MySQL, MongoDB, Qdrant | Git & GitHub. You can click any skill in the Tech Stack section to filter matching projects!',
-            actions: [{ label: 'Explore Tech Stack', run: () => document.getElementById('skills').scrollIntoView({ behavior: 'smooth' }) }]
+            id: 'evalscribe',
+            exact: ['evalscribe', 'trocr', 'ocr', 'sbert', 'deberta', 'nli'],
+            keywords: ['evalscribe', 'handwritten', 'trocr', 'ocr', 'sbert', 'deberta', 'nli', 'exam', 'grading', 'answers'],
+            respond: () => ({
+                title: 'EvalScribe — Handwritten Exam Answer Evaluation',
+                text: 'Confidence-aware AI evaluation pipeline separating visual OCR perception, NLI semantic grounding, and deterministic rubric scoring.',
+                bullets: [
+                    'CV Pipeline: OpenCV CLAHE preprocessing (0.0859 CER), recursive valley line splitting, and flush-left prefix Q-probing (4/4 recovery).',
+                    'Grounding & Testing: Sentence-BERT evidence localization, DeBERTa NLI verification, Pydantic v2 contracts, and 21/21 passing pytest checks.'
+                ],
+                actions: [
+                    { label: 'Inspect EvalScribe', run: () => openProjectModal('evalscribe') },
+                    { label: 'GitHub Repo', run: () => window.open('https://github.com/yogananda151/EvalScribe', '_blank', 'noopener,noreferrer') }
+                ]
+            })
         },
         {
-            keywords: ['leetcode', 'dsa', 'rating', 'contest', 'neetcode', 'coding', 'github', 'repos'],
-            answer: 'On LeetCode (@yogananda151), Yogananda has solved 270+ DSA problems with a Contest Rating of 1,698. On GitHub (@yogananda151), he maintains 15+ public repositories including EvalScribe, Multi-agent-system, SEVM_OnlineVotingSystem, and neetcode-submissions.',
-            actions: [{ label: 'Go to Coding Profiles', run: () => document.getElementById('coding').scrollIntoView({ behavior: 'smooth' }) }]
+            id: 'placement_hub',
+            exact: ['placement', 'repoforplacements', 'roadmap'],
+            keywords: ['placement', 'resource', 'hub', 'roadmap', '200'],
+            respond: () => ({
+                title: 'Complete Placement & Resource Hub 2026',
+                text: 'A zero-backend single-page preparation portal built with vanilla HTML5, CSS3, and JavaScript.',
+                bullets: [
+                    'Features 200 clickable DSA problems, placement roadmaps, CS fundamentals, A-to-Z kit, and instant keyword search.'
+                ],
+                actions: [{ label: 'Preview Hub', run: () => openProjectModal('placement-hub') }]
+            })
         },
         {
-            keywords: ['contact', 'email', 'phone', 'hire', 'linkedin', 'resume', 'cv', 'location', 'kadapa'],
-            answer: 'You can reach K. Yogananda Reddy at yogananda1585@gmail.com or +91 93473 30306 (Kadapa, Andhra Pradesh). His updated resume PDF and LinkedIn profile are linked right here.',
-            actions: [
-                { label: 'Open Resume PDF', run: () => window.open('Yoga_resume.pdf', '_blank', 'noopener,noreferrer') },
-                { label: 'Copy Email', run: () => copyText('yogananda1585@gmail.com') }
-            ]
+            id: 'grass_robot',
+            exact: ['robot', 'arduino', 'pwm'],
+            keywords: ['robot', 'grass', 'cutting', 'arduino', 'pwm', 'ultrasonic', 'chlorophyll', 'hardware'],
+            respond: () => ({
+                title: 'Adaptive Grass Cutting Robot (Hardware Prototype)',
+                text: 'Embedded Arduino & C/C++ prototype combining chlorophyll fluorescence optical sensing with ultrasonic obstacle avoidance.',
+                bullets: [
+                    'Adjusts cutting blade PWM duty cycle dynamically based on detected grass density and halts safely near obstacles (< 25 cm).'
+                ],
+                actions: [{ label: 'Try PWM Simulator', run: () => openProjectModal('grass-robot') }]
+            })
+        },
+        {
+            id: 'about_bio',
+            exact: ['who', 'bio', 'about', 'yogananda'],
+            keywords: ['who', 'about', 'bio', 'background', 'objective', 'introduce', 'yourself', 'kadapa', 'andhra', 'location', 'from', 'live'],
+            respond: () => ({
+                title: 'About K. Yogananda Reddy',
+                text: 'Computer Science and Artificial Intelligence engineering student from Kadapa, Andhra Pradesh, studying at Amrita Vishwa Vidyapeetham, Coimbatore.',
+                bullets: [
+                    'Focus Areas: Generative AI, Large Language Models, Retrieval-Augmented Generation (RAG), Multi-Agent Systems, and Full-Stack AI engineering.',
+                    'Academic Standing: B.E. CS & AI (2024 – 2028) • CGPA 7.00/10 through Semester V.'
+                ],
+                actions: [
+                    { label: 'Jump to About', run: () => document.getElementById('about').scrollIntoView({ behavior: 'smooth' }) },
+                    { label: 'Open Resume PDF', run: () => window.open('Yoga_resume.pdf', '_blank', 'noopener,noreferrer') }
+                ]
+            })
+        },
+        {
+            id: 'hire_strengths',
+            exact: ['hire', 'strengths', 'internship', 'intern'],
+            keywords: ['hire', 'why', 'strength', 'strengths', 'role', 'roles', 'intern', 'internship', 'job', 'opportunity', 'experience', 'fit', 'good'],
+            respond: () => ({
+                title: 'Why Hire Yogananda for AI / SWE Roles?',
+                text: 'He bridges strong CS fundamentals with end-to-end shipped AI & full-stack engineering:',
+                bullets: [
+                    'Applied GenAI & Multi-Agent Depth: Built Knowledge Graph + Qdrant RAG systems (200 chemistry MCQs) and TrOCR + NLI pipelines (EvalScribe).',
+                    'Full-Stack Execution: Delivered a 3-portal React + TypeScript + FastAPI + 19-table MySQL platform with OpenCV facial biometrics.',
+                    'Algorithmic Rigor: Solved 270+ DSA problems on LeetCode with a 1,698 Contest Rating and maintains a 7.00 CGPA (Sem V).'
+                ],
+                actions: [
+                    { label: 'Open Resume PDF', run: () => window.open('Yoga_resume.pdf', '_blank', 'noopener,noreferrer') },
+                    { label: 'Contact / Hire', run: () => document.getElementById('contact').scrollIntoView({ behavior: 'smooth' }) }
+                ]
+            })
+        },
+        {
+            id: 'education',
+            exact: ['cgpa', 'gpa', 'education', 'amrita', 'narayana'],
+            keywords: ['education', 'cgpa', 'gpa', 'college', 'university', 'amrita', 'coimbatore', 'narayana', 'degree', 'semester', 'percentage', '83.8', '7.00', '2028', 'study'],
+            respond: () => ({
+                title: 'Education & Academic Record',
+                text: 'Pursuing B.E. in Computer Science and Artificial Intelligence (2024 – 2028):',
+                bullets: [
+                    'Amrita Vishwa Vidyapeetham, Coimbatore — CGPA: 7.00/10 (through Semester V).',
+                    'Narayana Junior College (2022 – 2024) — Board of Intermediate Education, A.P • 83.8%.'
+                ],
+                actions: [{ label: 'View Timeline', run: () => document.getElementById('education').scrollIntoView({ behavior: 'smooth' }) }]
+            })
+        },
+        {
+            id: 'skills',
+            exact: ['skill', 'skills', 'stack', 'tech'],
+            keywords: ['skill', 'skills', 'stack', 'tech', 'technologies', 'language', 'languages', 'framework', 'frameworks', 'database', 'databases', 'tool', 'tools', 'know', 'python', 'typescript', 'java', 'sql', 'react', 'node', 'fastapi', 'flask', 'pytorch', 'scikit', 'numpy', 'pandas', 'matplotlib', 'llm', 'llms', 'mysql', 'mongodb'],
+            respond: (tokens) => {
+                const matchedTech = tokens.map(t => SPECIFIC_TECH[t]).filter(Boolean);
+                const lead = matchedTech.length
+                    ? `Yes! He actively uses ${matchedTech.join('; ')}.`
+                    : 'Full-stack AI & software engineering toolkit across 5 core categories:';
+                return {
+                    title: 'Technical Skills & Stack',
+                    text: lead,
+                    bullets: [
+                        'Languages: Python, TypeScript, Java, SQL (+ JavaScript, MATLAB)',
+                        'Web: React, Node.js, FastAPI, Flask, REST APIs, HTML, CSS',
+                        'AI / ML: PyTorch, Scikit-learn, NumPy, Pandas, Matplotlib, LLMs, OpenCV, NetworkX, RDKit',
+                        'Databases & Tools: MySQL, MongoDB, Qdrant, Git, GitHub'
+                    ],
+                    actions: [{ label: 'Click Skills to Filter Projects', run: () => document.getElementById('skills').scrollIntoView({ behavior: 'smooth' }) }]
+                };
+            }
+        },
+        {
+            id: 'coding',
+            exact: ['leetcode', 'dsa', 'github', 'neetcode'],
+            keywords: ['leetcode', 'dsa', 'rating', 'contest', 'neetcode', 'coding', 'competitive', 'problems', 'solved', 'github', 'repo', 'repos', 'repositories'],
+            respond: () => ({
+                title: 'Coding Profiles & Problem Solving',
+                text: 'Active competitive programmer and open-source builder (@yogananda151):',
+                bullets: [
+                    'LeetCode: 270+ DSA Problems Solved • Contest Rating: 1,698',
+                    'GitHub: 15+ Public Repositories including EvalScribe, Multi-agent-system, SEVM_OnlineVotingSystem, and neetcode-submissions.'
+                ],
+                actions: [
+                    { label: 'View Coding Section', run: () => document.getElementById('coding').scrollIntoView({ behavior: 'smooth' }) },
+                    { label: 'LeetCode Profile', run: () => window.open('https://leetcode.com/u/yogananda151/', '_blank', 'noopener,noreferrer') }
+                ]
+            })
+        },
+        {
+            id: 'contact_resume',
+            exact: ['contact', 'email', 'phone', 'linkedin', 'resume', 'cv'],
+            keywords: ['contact', 'email', 'mail', 'gmail', 'phone', 'number', 'mobile', 'call', 'linkedin', 'resume', 'cv', 'pdf', 'download', 'reach', 'message'],
+            respond: () => ({
+                title: 'Contact & Resume Links',
+                text: 'You can reach K. Yogananda Reddy directly via:',
+                bullets: [
+                    'Email: yogananda1585@gmail.com',
+                    'Phone: +91 93473 30306 (Kadapa, Andhra Pradesh, India)',
+                    'LinkedIn: Yogananda-Reddy • GitHub & LeetCode: @yogananda151'
+                ],
+                actions: [
+                    { label: 'Open Resume PDF', run: () => window.open('Yoga_resume.pdf', '_blank', 'noopener,noreferrer') },
+                    { label: 'Copy Email', run: () => copyText('yogananda1585@gmail.com') },
+                    { label: 'Contact Form', run: () => document.getElementById('contact').scrollIntoView({ behavior: 'smooth' }) }
+                ]
+            })
         }
     ];
 
-    function appendMessage(role, text, actions = []) {
+    function appendBotResponse(res) {
         const bubble = document.createElement('div');
-        bubble.className = `copilot-msg ${role}`;
+        bubble.className = 'copilot-msg bot';
+
+        if (res.title) {
+            const strong = document.createElement('strong');
+            strong.className = 'copilot-msg-title';
+            strong.textContent = res.title;
+            bubble.appendChild(strong);
+        }
+
         const p = document.createElement('p');
-        p.textContent = text;
+        p.textContent = res.text;
         bubble.appendChild(p);
 
-        if (actions.length) {
+        if (Array.isArray(res.bullets) && res.bullets.length) {
+            const ul = document.createElement('ul');
+            ul.className = 'copilot-msg-list';
+            res.bullets.forEach(item => {
+                const li = document.createElement('li');
+                li.textContent = item;
+                ul.appendChild(li);
+            });
+            bubble.appendChild(ul);
+        }
+
+        if (Array.isArray(res.actions) && res.actions.length) {
             const actWrap = document.createElement('div');
             actWrap.className = 'copilot-msg-actions';
-            actions.forEach(a => {
+            res.actions.forEach(a => {
                 const btn = document.createElement('button');
                 btn.type = 'button';
                 btn.className = 'copilot-action-link';
@@ -1678,44 +1980,82 @@ function initCopilot() {
         messagesEl.scrollTop = messagesEl.scrollHeight;
     }
 
+    function appendUserMessage(text) {
+        const bubble = document.createElement('div');
+        bubble.className = 'copilot-msg user';
+        const p = document.createElement('p');
+        p.textContent = text;
+        bubble.appendChild(p);
+        messagesEl.appendChild(bubble);
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    function scoreEntry(entry, qLower, tokens) {
+        let score = 0;
+        for (const tok of tokens) {
+            if (entry.exact.includes(tok)) score += 5;
+            for (const kw of entry.keywords) {
+                if (tok === kw) {
+                    score += 3;
+                } else if (tok.length >= 4 && kw.length >= 4) {
+                    if (kw.startsWith(tok) || tok.startsWith(kw)) score += 2;
+                    else if (levenshtein(tok, kw) <= 1) score += 2;
+                }
+            }
+        }
+        for (const kw of entry.keywords) {
+            if (kw.includes(' ') && qLower.includes(kw)) score += 5;
+        }
+        return score;
+    }
+
     function answerQuery(query) {
         const clean = query.trim();
         if (!clean) return;
-        appendMessage('user', clean);
+        appendUserMessage(clean);
 
         const qLower = clean.toLowerCase();
+        const tokens = tokenize(clean);
+
+        // Catch raw greetings even after stopword filtering
+        if (/^(hi|hello|hey|namaste)\b/i.test(qLower) && tokens.length <= 1) {
+            appendBotResponse(KB[0].respond(tokens));
+            return;
+        }
+
         let best = null;
         let bestScore = 0;
-
         KB.forEach(entry => {
-            let score = 0;
-            entry.keywords.forEach(kw => {
-                if (qLower.includes(kw)) score += kw.length > 4 ? 2 : 1;
-            });
-            if (score > bestScore) {
-                bestScore = score;
+            const sc = scoreEntry(entry, qLower, tokens);
+            if (sc > bestScore) {
+                bestScore = sc;
                 best = entry;
             }
         });
 
         if (best && bestScore > 0) {
-            appendMessage('bot', best.answer, best.actions);
+            appendBotResponse(best.respond(tokens));
         } else {
-            appendMessage(
-                'bot',
-                "I can answer questions about Yogananda's 4-agent chemistry MCQ pipeline, Smart EVM, Spectral Imputation, EvalScribe, tech stack, 7.00 CGPA, LeetCode stats (270+ solved, 1,698 rating), or contact details!",
-                [
-                    { label: 'Open Resume PDF', run: () => window.open('Yoga_resume.pdf', '_blank', 'noopener,noreferrer') },
-                    { label: 'View Projects', run: () => document.getElementById('projects').scrollIntoView({ behavior: 'smooth' }) }
+            appendBotResponse({
+                title: 'Here’s How I Can Help',
+                text: `I didn’t find a specific match for "${clean}". Pick a topic below or ask about a technology, project, CGPA, or contact link:`,
+                actions: [
+                    { label: 'All Projects', run: () => answerQuery('What projects did he build?') },
+                    { label: 'Tech Stack', run: () => answerQuery('What are his skills?') },
+                    { label: 'Why Hire Him?', run: () => answerQuery('Why hire Yogananda?') },
+                    { label: 'Open Resume PDF', run: () => window.open('Yoga_resume.pdf', '_blank', 'noopener,noreferrer') }
                 ]
-            );
+            });
         }
     }
 
     openCopilot = function() {
         panel.classList.remove('hidden');
         if (!messagesEl.childElementCount) {
-            appendMessage('bot', 'Hi! Ask me anything about K. Yogananda Reddy’s projects, AI architecture, skills, CGPA, or coding profiles.');
+            appendBotResponse({
+                title: 'Portfolio AI Copilot Ready',
+                text: 'Ask anything about K. Yogananda Reddy’s projects, AI/ML architecture, tech stack, 7.00 CGPA, or coding profiles!'
+            });
         }
         setTimeout(() => input.focus(), 20);
     };
@@ -1812,11 +2152,11 @@ document.head.appendChild(spinStyle);
     if (REDUCED_MOTION || window.innerWidth <= 768) return;
 
     const cursor = document.createElement('div');
-    cursor.style.cssText = 'position:fixed;width:20px;height:20px;background:radial-gradient(circle,rgba(139,92,246,0.4),transparent);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);';
+    cursor.style.cssText = 'position:fixed;width:20px;height:20px;background:radial-gradient(circle,rgba(139,92,246,0.35),transparent);border-radius:50%;pointer-events:none;z-index:50;transform:translate(-50%,-50%);';
     document.body.appendChild(cursor);
 
     const trail = document.createElement('div');
-    trail.style.cssText = 'position:fixed;width:40px;height:40px;border:1px solid rgba(139,92,246,0.22);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);';
+    trail.style.cssText = 'position:fixed;width:40px;height:40px;border:1px solid rgba(139,92,246,0.18);border-radius:50%;pointer-events:none;z-index:49;transform:translate(-50%,-50%);';
     document.body.appendChild(trail);
 
     let mouseX = -100, mouseY = -100;
@@ -1846,10 +2186,9 @@ window.addEventListener('DOMContentLoaded', () => {
     let savedTheme = 'purple';
     try { savedTheme = localStorage.getItem('ynr_theme') || 'purple'; } catch (e) {}
     applyTheme(savedTheme, true);
+    initThemeMenu();
 
-    const themeBtn = document.getElementById('theme-toggle');
     const mobileThemeBtn = document.getElementById('mobile-theme-btn');
-    if (themeBtn) themeBtn.addEventListener('click', cycleTheme);
     if (mobileThemeBtn) mobileThemeBtn.addEventListener('click', () => { cycleTheme(); closeMobileMenu(); });
 
     initObservers();

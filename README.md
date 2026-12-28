@@ -27,7 +27,7 @@
   - **Skills & Tech Stack**: Clickable categorized skill cards with project-proof context that jump to and highlight matching projects.
   - **Interest Areas**: Custom animated SVG vector badges with micro-interactions and glowing states.
   - **LeetCode & GitHub Live Activity**: Updated stats (`270+` DSA problems solved, `1,698` contest rating, NeetCode link, auto-refreshing GitHub public repository count & recent repos strip with verified fallbacks).
-  - **UX & Theme Controls**: Neon theme preset switcher (`Neon Purple`, `Cyber Cyan`, `Emerald AI`, `Clean Focus`), top scroll progress bar, Back-to-Top button, `Yoga_resume.pdf` links, and prefilled email + Copy Message/Email fallbacks (with optional `WEB3FORMS_ACCESS_KEY` support).
+  - **UX & Theme Controls**: 8 neon theme presets (`Neon Purple`, `Cyber Cyan`, `Emerald AI`, `Solar Amber`, `Crimson Rose`, `Arctic Ice`, `Aurora Teal`, `Clean Focus`), top scroll progress bar, Back-to-Top button, `Yoga_resume.pdf` links, and prefilled email + Copy Message/Email fallbacks (with optional `WEB3FORMS_ACCESS_KEY` support).
 
 ---
 
