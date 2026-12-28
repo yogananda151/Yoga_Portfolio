@@ -2,7 +2,7 @@
 
 [![GitHub](https://img.shields.io/badge/GitHub-yogananda151-181717?style=flat&logo=github)](https://github.com/yogananda151)
 [![LeetCode](https://img.shields.io/badge/LeetCode-yogananda151-FFA116?style=flat&logo=leetcode)](https://leetcode.com/u/yogananda151/)
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-Yogananda--Reddy-0A66C2?style=flat&logo=linkedin)](https://www.linkedin.com/in/yogananda-reddy/)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-Yogananda--Reddy-0A66C2?style=flat&logo=linkedin)](https://www.linkedin.com/in/yogananda-reddy-katterapalle-460962343)
 [![Live Site](https://img.shields.io/badge/Live-Portfolio-8B5CF6?style=flat)](https://yogananda151.github.io/Yoga_Portfolio/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
@@ -21,23 +21,22 @@
   - Custom cursor glow and trailing particles.
 
 - **Interactive Showcase**:
-  - **Projects Section**: Interactive glassmorphism project cards for **Multi-Agent AI System**, **Smart EVM**, and **Spectral Imputation** with direct GitHub repository links and key metrics.
-  - **Skills & Tech Stack**: Categorized skill bars and technology tags covering Python, TypeScript, Java SE, SQL, React, Node.js, FastAPI, Flask, REST APIs, MySQL, MongoDB, Scikit-learn, NumPy, Pandas, Matplotlib, LLMs, Git, and GitHub.
+  - **Projects Section**: Interactive glassmorphism project cards with **Resume Projects (3)** / **All Featured Work (6)** filtering, architecture pipeline deep-dive modals, and direct GitHub repository links (**Multi-Agent Chemistry Question Generation System**, **Smart EVM**, **Spectral Imputation**, plus **EvalScribe**, **Placement Hub**, and **Adaptive Grass Cutting Robot**).
+  - **Skills & Tech Stack**: Categorized skill cards paired with real project-proof context covering Python, TypeScript, Java, SQL, React, Node.js, FastAPI, Flask, REST APIs, PyTorch, Scikit-learn, NumPy, Pandas, Matplotlib, LLMs, MySQL, MongoDB, Qdrant, Git, and GitHub.
   - **Interest Areas**: Custom animated SVG vector badges with micro-interactions and tailored glowing states.
-  - **LeetCode & GitHub Integrations**: Updated stats (270 DSA problems solved, 1,698 contest rating, 15+ GitHub repositories) and direct coding profile links.
-  - **Education Timeline**: Vertical timeline detailing academic milestones at Amrita Vishwa Vidyapeetham (2024 – 2028) and Narayana Junior College (2022 – 2024).
-  - **Contact Section**: Prefilled email compose form, one-click copy email, phone, LinkedIn, LeetCode, and location details.
+  - **LeetCode & GitHub Integrations**: Updated stats (`270+` DSA problems solved, `1,698` contest rating, auto-refreshing GitHub public repository count with `15+` fallback) and direct profile links.
+  - **Education Timeline**: Vertical timeline detailing academic milestones at Amrita Vishwa Vidyapeetham (`2024 – 2028`, CGPA `7.00/10` through Semester V) and Narayana Junior College (`2022 – 2024`, `83.8%`).
+  - **Contact & Resume**: Direct `Yoga_resume.pdf` view/download buttons, prefilled email compose form, one-click Copy Message & Copy Email fallbacks, phone, LinkedIn, LeetCode, and location details.
 
 ---
 
 ## Built With
 
 - **HTML5** & **Semantic Web Standards**
-- **Modern Vanilla CSS3** (Custom Design Tokens, Glassmorphism, CSS Grid & Flexbox, Keyframe Animations)
-- **Vanilla JavaScript (ES6+)**
+- **Modern Vanilla CSS3** (Custom Design Tokens, Glassmorphism, CSS Grid & Flexbox, Keyframe Animations, `prefers-reduced-motion`)
+- **Vanilla JavaScript (ES6+)** (`IntersectionObserver`, `requestAnimationFrame`, GitHub REST API telemetry)
 - **Three.js** (r128) & **Vanta.js** (Neural Net 3D background)
-- **GSAP (GreenSock)** & **ScrollTrigger** for smooth scroll animations
-- **HTML5 Canvas API** for custom particles and 3D DNA rendering
+- **HTML5 Canvas API** for custom particles and 3D neural orb / torus rendering
 
 ---
 
@@ -90,7 +89,7 @@ To make your portfolio live on GitHub Pages:
 
 - **Name**: K Yogananda Reddy
 - **Email**: [yogananda1585@gmail.com](mailto:yogananda1585@gmail.com)
-- **LinkedIn**: [Yogananda-Reddy](https://www.linkedin.com/in/yogananda-reddy/)
+- **LinkedIn**: [Yogananda-Reddy](https://www.linkedin.com/in/yogananda-reddy-katterapalle-460962343)
 - **GitHub**: [@yogananda151](https://github.com/yogananda151)
 - **LeetCode**: [@yogananda151](https://leetcode.com/u/yogananda151/)
 - **Location**: Kadapa, Andhra Pradesh, India
