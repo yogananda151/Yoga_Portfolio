@@ -1,41 +1,103 @@
 /* ============================================
    K YOGANANDA REDDY - PORTFOLIO JAVASCRIPT
-   3D Animations, Vanta, Three.js, Interactions
+   3D Visuals, Theme Switcher, Interactive Demos,
+   Command Palette, Terminal, AI Copilot, GitHub API
    ============================================ */
 
 const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+// Optional: paste your free access key from https://web3forms.com/ to enable
+// direct in-page email delivery without relying on the visitor's mail client.
+const WEB3FORMS_ACCESS_KEY = '';
+
+const THEME_CONFIG = {
+    purple: { label: 'Neon Purple', vantaColor: 0x4d7fff },
+    cyan: { label: 'Cyber Cyan', vantaColor: 0x22d3ee },
+    emerald: { label: 'Emerald AI', vantaColor: 0x10b981 },
+    minimal: { label: 'Clean Focus', vantaColor: 0x60a5fa }
+};
+const THEME_ORDER = ['purple', 'cyan', 'emerald', 'minimal'];
+let vantaEffect = null;
+
+function escapeHtml(str) {
+    return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(text);
+    }
+    return Promise.reject(new Error('Clipboard unavailable'));
+}
+
 // ==========================================
 // 1. VANTA.JS NEURAL NETWORK BACKGROUND
 // ==========================================
-window.addEventListener('DOMContentLoaded', () => {
-    if (!REDUCED_MOTION && window.VANTA && typeof THREE !== 'undefined') {
-        try {
-            VANTA.NET({
-                el: '#vanta-bg',
-                THREE: THREE,
-                mouseControls: true,
-                touchControls: true,
-                gyroControls: false,
-                minHeight: 200.00,
-                minWidth: 200.00,
-                scale: 1.00,
-                scaleMobile: 1.00,
-                color: 0x4d7fff,
-                backgroundColor: 0x070b1a,
-                points: 12.00,
-                maxDistance: 25.00,
-                spacing: 18.00,
-                showDots: true
-            });
-        } catch (e) {
-            console.log('Vanta fallback:', e);
-        }
+function initVanta(themeName) {
+    if (REDUCED_MOTION || !window.VANTA || typeof THREE === 'undefined') return;
+    const cfg = THEME_CONFIG[themeName] || THEME_CONFIG.purple;
+    if (vantaEffect && typeof vantaEffect.destroy === 'function') {
+        try { vantaEffect.destroy(); } catch (e) {}
+        vantaEffect = null;
     }
-});
+    try {
+        vantaEffect = VANTA.NET({
+            el: '#vanta-bg',
+            THREE: THREE,
+            mouseControls: true,
+            touchControls: true,
+            gyroControls: false,
+            minHeight: 200.00,
+            minWidth: 200.00,
+            scale: 1.00,
+            scaleMobile: 1.00,
+            color: cfg.vantaColor,
+            backgroundColor: 0x070b1a,
+            points: 12.00,
+            maxDistance: 25.00,
+            spacing: 18.00,
+            showDots: true
+        });
+    } catch (e) {
+        console.log('Vanta fallback:', e);
+    }
+}
 
 // ==========================================
-// 2. FLOATING PARTICLES CANVAS
+// 2. THEME SWITCHER
+// ==========================================
+function applyTheme(themeName, reinitVanta) {
+    const safeTheme = THEME_CONFIG[themeName] ? themeName : 'purple';
+    if (safeTheme === 'purple') {
+        document.documentElement.removeAttribute('data-theme');
+    } else {
+        document.documentElement.setAttribute('data-theme', safeTheme);
+    }
+    try { localStorage.setItem('ynr_theme', safeTheme); } catch (e) {}
+
+    const toggleBtn = document.getElementById('theme-toggle');
+    if (toggleBtn) {
+        toggleBtn.title = `Theme: ${THEME_CONFIG[safeTheme].label}`;
+    }
+    if (reinitVanta) {
+        initVanta(safeTheme);
+    }
+    return safeTheme;
+}
+
+function cycleTheme() {
+    const current = document.documentElement.getAttribute('data-theme') || 'purple';
+    const nextIdx = (THEME_ORDER.indexOf(current) + 1) % THEME_ORDER.length;
+    return applyTheme(THEME_ORDER[nextIdx], true);
+}
+
+// ==========================================
+// 3. FLOATING PARTICLES CANVAS
 // ==========================================
 (function() {
     const canvas = document.getElementById('particles-canvas');
@@ -53,9 +115,7 @@ window.addEventListener('DOMContentLoaded', () => {
     const particles = [];
 
     class Particle {
-        constructor() {
-            this.reset();
-        }
+        constructor() { this.reset(); }
         reset() {
             this.x = Math.random() * canvas.width;
             this.y = Math.random() * canvas.height;
@@ -79,17 +139,11 @@ window.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    for (let i = 0; i < PARTICLE_COUNT; i++) {
-        particles.push(new Particle());
-    }
+    for (let i = 0; i < PARTICLE_COUNT; i++) particles.push(new Particle());
 
     function animate() {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
-        particles.forEach(p => {
-            p.update();
-            p.draw();
-        });
-
+        particles.forEach(p => { p.update(); p.draw(); });
         for (let i = 0; i < particles.length; i++) {
             for (let j = i + 1; j < particles.length; j++) {
                 const dx = particles[i].x - particles[j].x;
@@ -111,7 +165,7 @@ window.addEventListener('DOMContentLoaded', () => {
 })();
 
 // ==========================================
-// 3. THREE.JS - HERO NEURAL ORB
+// 4. THREE.JS - HERO NEURAL ORB
 // ==========================================
 (function() {
     const canvas = document.getElementById('dna-canvas');
@@ -127,24 +181,22 @@ window.addEventListener('DOMContentLoaded', () => {
     camera.position.z = 3.5;
 
     const geometry = new THREE.IcosahedronGeometry(1.2, 2);
-    const wireframe = new THREE.WireframeGeometry(geometry);
-    const lineMat = new THREE.LineBasicMaterial({
-        color: 0x8b5cf6,
-        transparent: true,
-        opacity: 0.6
-    });
-    const mesh = new THREE.LineSegments(wireframe, lineMat);
+    const mesh = new THREE.LineSegments(
+        new THREE.WireframeGeometry(geometry),
+        new THREE.LineBasicMaterial({ color: 0x8b5cf6, transparent: true, opacity: 0.6 })
+    );
     scene.add(mesh);
 
-    const innerGeo = new THREE.SphereGeometry(0.9, 32, 32);
-    const innerMat = new THREE.MeshPhongMaterial({
-        color: 0x1a0a3a,
-        emissive: 0x3b1a7a,
-        emissiveIntensity: 0.5,
-        transparent: true,
-        opacity: 0.7
-    });
-    const innerSphere = new THREE.Mesh(innerGeo, innerMat);
+    const innerSphere = new THREE.Mesh(
+        new THREE.SphereGeometry(0.9, 32, 32),
+        new THREE.MeshPhongMaterial({
+            color: 0x1a0a3a,
+            emissive: 0x3b1a7a,
+            emissiveIntensity: 0.5,
+            transparent: true,
+            opacity: 0.7
+        })
+    );
     scene.add(innerSphere);
 
     const orbitParticles = [];
@@ -152,43 +204,38 @@ window.addEventListener('DOMContentLoaded', () => {
     const orbitColors = [0xb855f7, 0x60a5fa, 0x22d3ee, 0xec4899];
 
     for (let i = 0; i < 8; i++) {
-        const mat = new THREE.MeshBasicMaterial({
-            color: orbitColors[i % orbitColors.length]
-        });
-        const particle = new THREE.Mesh(orbitGeo, mat);
-        const angle = (i / 8) * Math.PI * 2;
-        const radius = 1.6;
-        particle.userData = { angle, radius, speed: 0.3 + Math.random() * 0.4, yOffset: (Math.random() - 0.5) * 0.8 };
+        const particle = new THREE.Mesh(orbitGeo, new THREE.MeshBasicMaterial({ color: orbitColors[i % orbitColors.length] }));
+        particle.userData = {
+            angle: (i / 8) * Math.PI * 2,
+            radius: 1.6,
+            speed: 0.3 + Math.random() * 0.4,
+            yOffset: (Math.random() - 0.5) * 0.8
+        };
         orbitParticles.push(particle);
         scene.add(particle);
     }
 
     scene.add(new THREE.AmbientLight(0x4040ff, 0.5));
-    const pointLight = new THREE.PointLight(0x8b5cf6, 2, 10);
-    pointLight.position.set(2, 2, 2);
-    scene.add(pointLight);
-    const pointLight2 = new THREE.PointLight(0x60a5fa, 1.5, 10);
-    pointLight2.position.set(-2, -1, 1);
-    scene.add(pointLight2);
+    const p1 = new THREE.PointLight(0x8b5cf6, 2, 10);
+    p1.position.set(2, 2, 2);
+    scene.add(p1);
+    const p2 = new THREE.PointLight(0x60a5fa, 1.5, 10);
+    p2.position.set(-2, -1, 1);
+    scene.add(p2);
 
     let t = 0;
     function animate() {
-        if (!REDUCED_MOTION) {
-            requestAnimationFrame(animate);
-        }
+        if (!REDUCED_MOTION) requestAnimationFrame(animate);
         t += 0.005;
-
         mesh.rotation.x = t * 0.5;
         mesh.rotation.y = t * 0.7;
         innerSphere.rotation.y = -t * 0.3;
-
         orbitParticles.forEach(p => {
             p.userData.angle += p.userData.speed * 0.016;
             p.position.x = Math.cos(p.userData.angle) * p.userData.radius;
             p.position.z = Math.sin(p.userData.angle) * p.userData.radius;
             p.position.y = p.userData.yOffset + Math.sin(t + p.userData.angle) * 0.3;
         });
-
         renderer.render(scene, camera);
     }
     animate();
@@ -200,7 +247,7 @@ window.addEventListener('DOMContentLoaded', () => {
 })();
 
 // ==========================================
-// 4. THREE.JS - CONTACT 3D TORUS KNOT
+// 5. THREE.JS - CONTACT 3D TORUS KNOT
 // ==========================================
 (function() {
     const canvas = document.getElementById('robot-canvas');
@@ -208,46 +255,44 @@ window.addEventListener('DOMContentLoaded', () => {
 
     const w = canvas.parentElement.offsetWidth || 400;
     const h = 180;
-
     const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
     renderer.setSize(w, h);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(50, w / h, 0.1, 100);
-    camera.position.z = 5;
-    camera.position.y = 0.5;
+    camera.position.set(0, 0.5, 5);
 
-    const torusGeo = new THREE.TorusKnotGeometry(1, 0.35, 100, 16);
-    const torusMat = new THREE.MeshPhongMaterial({
-        color: 0x1a0a3a,
-        emissive: 0x6b21a8,
-        emissiveIntensity: 0.4,
-        transparent: true,
-        opacity: 0.85,
-        shininess: 100
-    });
-    const torus = new THREE.Mesh(torusGeo, torusMat);
+    const torus = new THREE.Mesh(
+        new THREE.TorusKnotGeometry(1, 0.35, 100, 16),
+        new THREE.MeshPhongMaterial({
+            color: 0x1a0a3a,
+            emissive: 0x6b21a8,
+            emissiveIntensity: 0.4,
+            transparent: true,
+            opacity: 0.85,
+            shininess: 100
+        })
+    );
     scene.add(torus);
 
-    const wireGeo = new THREE.TorusKnotGeometry(1, 0.35, 60, 8);
-    const wireMat = new THREE.LineBasicMaterial({ color: 0xec4899, transparent: true, opacity: 0.3 });
-    const wireKnot = new THREE.LineSegments(new THREE.WireframeGeometry(wireGeo), wireMat);
+    const wireKnot = new THREE.LineSegments(
+        new THREE.WireframeGeometry(new THREE.TorusKnotGeometry(1, 0.35, 60, 8)),
+        new THREE.LineBasicMaterial({ color: 0xec4899, transparent: true, opacity: 0.3 })
+    );
     scene.add(wireKnot);
 
     scene.add(new THREE.AmbientLight(0xffffff, 0.4));
-    const pLight = new THREE.PointLight(0x8b5cf6, 3, 20);
-    pLight.position.set(3, 3, 3);
-    scene.add(pLight);
-    const pLight2 = new THREE.PointLight(0xec4899, 2, 20);
-    pLight2.position.set(-3, -2, 2);
-    scene.add(pLight2);
+    const l1 = new THREE.PointLight(0x8b5cf6, 3, 20);
+    l1.position.set(3, 3, 3);
+    scene.add(l1);
+    const l2 = new THREE.PointLight(0xec4899, 2, 20);
+    l2.position.set(-3, -2, 2);
+    scene.add(l2);
 
     let t = 0;
     function animate() {
-        if (!REDUCED_MOTION) {
-            requestAnimationFrame(animate);
-        }
+        if (!REDUCED_MOTION) requestAnimationFrame(animate);
         t += 0.008;
         torus.rotation.x = t * 0.5;
         torus.rotation.y = t * 0.7;
@@ -266,20 +311,19 @@ window.addEventListener('DOMContentLoaded', () => {
 })();
 
 // ==========================================
-// 5. NAVIGATION
+// 6. NAVIGATION, SCROLL PROGRESS & BACK TO TOP
 // ==========================================
 const navbar = document.getElementById('navbar');
 const hamburger = document.getElementById('hamburger');
 const mobileMenu = document.getElementById('mobileMenu');
+const scrollProgress = document.getElementById('scroll-progress');
+const backToTopBtn = document.getElementById('back-to-top');
 
-window.addEventListener('scroll', () => {
-    if (window.scrollY > 50) {
-        navbar.classList.add('scrolled');
-    } else {
-        navbar.classList.remove('scrolled');
-    }
-    updateActiveNav();
-}, { passive: true });
+function closeMobileMenu() {
+    if (!mobileMenu || !hamburger) return;
+    mobileMenu.classList.remove('open');
+    hamburger.querySelectorAll('span').forEach(s => { s.style.transform = ''; s.style.opacity = ''; });
+}
 
 if (hamburger && mobileMenu) {
     hamburger.addEventListener('click', () => {
@@ -296,25 +340,18 @@ if (hamburger && mobileMenu) {
 }
 
 document.querySelectorAll('.mobile-nav-link').forEach(link => {
-    link.addEventListener('click', () => {
-        mobileMenu.classList.remove('open');
-        const spans = hamburger.querySelectorAll('span');
-        spans.forEach(s => { s.style.transform = ''; s.style.opacity = ''; });
-    });
+    link.addEventListener('click', closeMobileMenu);
 });
 
 function updateActiveNav() {
     const sections = document.querySelectorAll('section[id]');
     const navLinks = document.querySelectorAll('.nav-link');
     let current = '';
-
     sections.forEach(section => {
-        const sectionTop = section.offsetTop - 110;
-        if (window.scrollY >= sectionTop) {
+        if (window.scrollY >= section.offsetTop - 120) {
             current = section.getAttribute('id');
         }
     });
-
     navLinks.forEach(link => {
         link.classList.remove('active');
         if (link.getAttribute('href') === `#${current}`) {
@@ -323,8 +360,41 @@ function updateActiveNav() {
     });
 }
 
+window.addEventListener('scroll', () => {
+    const y = window.scrollY;
+    if (navbar) navbar.classList.toggle('scrolled', y > 50);
+
+    if (scrollProgress) {
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = docHeight > 0 ? Math.min(100, (y / docHeight) * 100) : 0;
+        scrollProgress.style.width = pct.toFixed(1) + '%';
+    }
+    if (backToTopBtn) {
+        backToTopBtn.classList.toggle('hidden', y < 450);
+    }
+    updateActiveNav();
+}, { passive: true });
+
+if (backToTopBtn) {
+    backToTopBtn.addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: REDUCED_MOTION ? 'auto' : 'smooth' });
+    });
+}
+
 // ==========================================
-// 6. INTERSECTION OBSERVER REVEALS & SKILL BARS
+// 7. OVERLAY SCROLL LOCK HELPER
+// ==========================================
+function syncBodyScrollLock() {
+    const overlayIds = ['project-modal', 'terminal-modal', 'cmd-palette'];
+    const anyOpen = overlayIds.some(id => {
+        const el = document.getElementById(id);
+        return el && !el.classList.contains('hidden');
+    });
+    document.body.style.overflow = anyOpen ? 'hidden' : '';
+}
+
+// ==========================================
+// 8. INTERSECTION OBSERVER REVEALS & SKILL BARS
 // ==========================================
 function initObservers() {
     const revealSelectors = [
@@ -335,6 +405,7 @@ function initObservers() {
         '.timeline-item',
         '.skill-category-card',
         '.coding-card',
+        '.github-activity-section',
         '.contact-form-col',
         '.connect-info',
         '.tech-pills-section'
@@ -344,7 +415,7 @@ function initObservers() {
     revealSelectors.forEach(sel => {
         document.querySelectorAll(sel).forEach((el, i) => {
             el.classList.add('reveal');
-            el.style.transitionDelay = `${Math.min(i * 0.08, 0.32)}s`;
+            el.style.transitionDelay = `${Math.min(i * 0.07, 0.28)}s`;
             revealEls.push(el);
         });
     });
@@ -369,7 +440,7 @@ function initObservers() {
                 observer.unobserve(entry.target);
             }
         });
-    }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+    }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
 
     revealEls.forEach(el => revealObserver.observe(el));
 
@@ -387,7 +458,7 @@ function initObservers() {
 }
 
 // ==========================================
-// 7. COUNTER ANIMATION
+// 9. COUNTER ANIMATION
 // ==========================================
 function formatCounterValue(val, format) {
     return format === 'comma' ? val.toLocaleString('en-US') : String(val);
@@ -422,7 +493,7 @@ function animateCounters() {
 }
 
 // ==========================================
-// 8. PROJECT FILTER & ARCHITECTURE MODAL
+// 10. PROJECT DETAILS & INTERACTIVE MODAL DEMOS
 // ==========================================
 const PROJECT_DETAILS = {
     'multi-agent': {
@@ -532,28 +603,376 @@ const PROJECT_DETAILS = {
     }
 };
 
+function renderProjectDemo(key, container) {
+    if (!container) return;
+
+    if (key === 'multi-agent') {
+        container.innerHTML = `
+            <div class="demo-controls">
+                <button type="button" class="demo-btn active" id="run-agents-btn">&#9654; Simulate 4-Agent Run</button>
+                <span class="demo-metrics-row">Topic: Chemical Kinetics &bull; Target: JEE Main MCQ</span>
+            </div>
+            <div class="demo-log" id="agent-sim-log">Click "Simulate 4-Agent Run" to trace Knowledge Graph retrieval, guardrails, synthesis, and deduplication.</div>
+            <div class="demo-mcq-card hidden" id="agent-sample-mcq">
+                <strong>Sample Synthesized MCQ (Verified):</strong>
+                <p style="margin-top:6px;">For a first-order reaction, a plot of $\\ln(k)$ vs $1/T$ yields a slope of $-4.5 \\times 10^3\\text{ K}$. What is the activation energy $E_a$? (Take $R = 8.314\\text{ J mol}^{-1}\\text{ K}^{-1}$)</p>
+                <div class="demo-mcq-options">
+                    <button type="button" class="demo-mcq-opt" data-ok="false">A) 18.7 kJ/mol</button>
+                    <button type="button" class="demo-mcq-opt" data-ok="true">B) 37.4 kJ/mol</button>
+                    <button type="button" class="demo-mcq-opt" data-ok="false">C) 54.1 kJ/mol</button>
+                    <button type="button" class="demo-mcq-opt" data-ok="false">D) 74.8 kJ/mol</button>
+                </div>
+                <div class="demo-metrics-row" id="mcq-answer-feedback">Select an option to check the self-verification solver answer.</div>
+            </div>
+        `;
+        const runBtn = document.getElementById('run-agents-btn');
+        const logEl = document.getElementById('agent-sim-log');
+        const mcqEl = document.getElementById('agent-sample-mcq');
+        const mcqPlain = mcqEl.querySelector('p');
+        mcqPlain.textContent = 'For a first-order reaction, a plot of ln(k) vs 1/T yields a slope of -4.5 x 10^3 K. What is the activation energy Ea? (R = 8.314 J/mol/K)';
+
+        const steps = [
+            '[Agent 1] Parsed schema: { chapter: "Chemical Kinetics", difficulty: "Moderate", format: "MCQ" }',
+            '[Agent 2] Traversed NetworkX KG -> Qdrant 384D RRF (k=60) retrieved 5 syllabus-anchored exemplars.',
+            '[Agent 3] Injected NCERT constraints & JSON output contract; pruned deleted-syllabus concepts.',
+            '[Agent 4] Synthesized MCQ + Matplotlib Arrhenius plot -> Sinkhorn OT similarity 0.18 (Unique!)'
+        ];
+        runBtn.addEventListener('click', () => {
+            runBtn.disabled = true;
+            mcqEl.classList.add('hidden');
+            logEl.textContent = '';
+            let i = 0;
+            const timer = setInterval(() => {
+                logEl.textContent += (i > 0 ? '\n' : '') + steps[i];
+                i++;
+                if (i >= steps.length) {
+                    clearInterval(timer);
+                    runBtn.disabled = false;
+                    mcqEl.classList.remove('hidden');
+                }
+            }, 420);
+        });
+        container.querySelectorAll('.demo-mcq-opt').forEach(opt => {
+            opt.addEventListener('click', () => {
+                const ok = opt.getAttribute('data-ok') === 'true';
+                container.querySelectorAll('.demo-mcq-opt').forEach(b => b.classList.remove('correct', 'wrong'));
+                opt.classList.add(ok ? 'correct' : 'wrong');
+                document.getElementById('mcq-answer-feedback').textContent = ok
+                    ? 'Verified: Ea = -slope * R = 4500 * 8.314 = 37,413 J/mol ≈ 37.4 kJ/mol.'
+                    : 'Check Arrhenius equation: slope = -Ea / R, so Ea = 4500 * 8.314 ≈ 37.4 kJ/mol (Option B).';
+            });
+        });
+        return;
+    }
+
+    if (key === 'smart-evm') {
+        container.innerHTML = `
+            <div class="demo-controls">
+                <button type="button" class="demo-btn active" data-evm-step="1">1. Voter ID Lookup</button>
+                <button type="button" class="demo-btn" data-evm-step="2">2. YuNet + 128D SFace</button>
+                <button type="button" class="demo-btn" data-evm-step="3">3. SHA-256 + Digital VVPAT</button>
+            </div>
+            <div class="demo-log" id="evm-sim-log"></div>
+        `;
+        const evmLogs = {
+            1: '[Step 1 • /officer] Voter ID "IND-KDP-2026-0418" verified against 19-table MySQL schema.\n• aadhaarHash uniqueness: PASS • Single-vote lock (election_voter_statuses): UNUSED',
+            2: '[Step 2 • OpenCV Biometrics] YuNet 5-point landmark crop aligned -> SFace 128D embedding extracted.\n• Cosine Distance: 0.142 (Threshold < 0.363) -> Identity Authorized (96.2% Match)',
+            3: '[Step 3 • /voting-machine] Ballot cast & committed in ACID transaction.\n• SHA-256 Receipt: 9f86d081884c7d659a2feaa0c55ad015... • Digital VVPAT displayed (7s audit)'
+        };
+        const logEl = document.getElementById('evm-sim-log');
+        logEl.textContent = evmLogs[1];
+        container.querySelectorAll('[data-evm-step]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                container.querySelectorAll('[data-evm-step]').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                logEl.textContent = evmLogs[btn.getAttribute('data-evm-step')];
+            });
+        });
+        return;
+    }
+
+    if (key === 'spectral') {
+        container.innerHTML = `
+            <div class="demo-controls">
+                <button type="button" class="demo-btn active" data-pattern="block">Block Outage</button>
+                <button type="button" class="demo-btn" data-pattern="random">Random Missing</button>
+                <button type="button" class="demo-btn active" data-method="dct">DCT</button>
+                <button type="button" class="demo-btn" data-method="ksvd">K-SVD</button>
+                <button type="button" class="demo-btn" data-method="svr">SVR</button>
+                <button type="button" class="demo-btn" data-method="linear">Linear</button>
+            </div>
+            <div class="spectral-canvas-wrap">
+                <canvas id="spectral-demo-canvas" width="640" height="170"></canvas>
+            </div>
+            <div class="demo-metrics-row" id="spectral-metrics-row"></div>
+        `;
+        let pattern = 'block';
+        let method = 'dct';
+        const methodStats = {
+            dct: { cpu: '0.0018 s', note: 'Low-frequency spectral reconstruction captures macro trend cleanly.' },
+            ksvd: { cpu: '0.0142 s', note: 'Sparse dictionary atoms recover periodic pollution spikes.' },
+            svr: { cpu: '0.0193 s', note: 'RBF kernel models nonlinear temporal drift across outages.' },
+            linear: { cpu: '0.0001 s', note: 'Fastest baseline; flattens peaks across wide block gaps.' }
+        };
+
+        function drawSpectralDemo() {
+            const canvas = document.getElementById('spectral-demo-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const W = canvas.width;
+            const H = canvas.height;
+            ctx.clearRect(0, 0, W, H);
+
+            const N = 60;
+            const truth = [];
+            for (let i = 0; i < N; i++) {
+                truth.push(0.5 + 0.25 * Math.sin(i * 0.22) + 0.14 * Math.cos(i * 0.55) + 0.06 * Math.sin(i * 0.9));
+            }
+            const missing = new Set(
+                pattern === 'block'
+                    ? [20, 21, 22, 23, 24, 25, 26, 27, 28, 29]
+                    : [7, 13, 18, 24, 29, 34, 41, 47, 52]
+            );
+
+            // Highlight missing band for block outage
+            if (pattern === 'block') {
+                ctx.fillStyle = 'rgba(248, 113, 113, 0.10)';
+                ctx.fillRect((20 / (N - 1)) * (W - 40) + 20, 12, (9 / (N - 1)) * (W - 40), H - 24);
+            }
+
+            const toX = i => 20 + (i / (N - 1)) * (W - 40);
+            const toY = v => H - 20 - v * (H - 40);
+
+            // Ground truth dashed
+            ctx.save();
+            ctx.setLineDash([4, 4]);
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            truth.forEach((v, i) => (i === 0 ? ctx.moveTo(toX(i), toY(v)) : ctx.lineTo(toX(i), toY(v))));
+            ctx.stroke();
+            ctx.restore();
+
+            // Reconstructed curve
+            const bias = method === 'linear' ? 0.48 : method === 'dct' ? 0.04 : method === 'ksvd' ? 0.025 : 0.03;
+            ctx.strokeStyle = '#22d3ee';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            truth.forEach((v, i) => {
+                let rec = v;
+                if (missing.has(i)) {
+                    if (method === 'linear') {
+                        rec = 0.5 + ((i - 20) * 0.004);
+                    } else {
+                        rec = v + Math.sin(i * 1.3) * bias;
+                    }
+                }
+                if (i === 0) ctx.moveTo(toX(i), toY(rec));
+                else ctx.lineTo(toX(i), toY(rec));
+            });
+            ctx.stroke();
+
+            // Observed dots
+            truth.forEach((v, i) => {
+                ctx.beginPath();
+                ctx.arc(toX(i), toY(v), missing.has(i) ? 2.5 : 3, 0, Math.PI * 2);
+                ctx.fillStyle = missing.has(i) ? '#f87171' : '#60a5fa';
+                ctx.fill();
+            });
+
+            // Legend
+            ctx.font = '11px "JetBrains Mono", monospace';
+            ctx.fillStyle = 'rgba(148, 163, 184, 0.85)';
+            ctx.fillText('--- Truth', 22, 16);
+            ctx.fillStyle = '#60a5fa';
+            ctx.fillText('• Observed', 100, 16);
+            ctx.fillStyle = '#f87171';
+            ctx.fillText('• Missing', 186, 16);
+            ctx.fillStyle = '#22d3ee';
+            ctx.fillText('— Imputed', 268, 16);
+
+            const info = methodStats[method];
+            document.getElementById('spectral-metrics-row').textContent =
+                `Pattern: ${pattern.toUpperCase()} • Method: ${method.toUpperCase()} • Benchmark Range: 0.0001s–0.0193s (Demo: ${info.cpu}) — ${info.note}`;
+        }
+
+        drawSpectralDemo();
+        container.querySelectorAll('[data-pattern]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                container.querySelectorAll('[data-pattern]').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                pattern = btn.getAttribute('data-pattern');
+                drawSpectralDemo();
+            });
+        });
+        container.querySelectorAll('[data-method]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                container.querySelectorAll('[data-method]').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                method = btn.getAttribute('data-method');
+                drawSpectralDemo();
+            });
+        });
+        return;
+    }
+
+    if (key === 'evalscribe') {
+        container.innerHTML = `
+            <div class="demo-controls">
+                <button type="button" class="demo-btn active" data-ocr="clahe">CLAHE (Best)</button>
+                <button type="button" class="demo-btn" data-ocr="raw">raw_gray</button>
+                <button type="button" class="demo-btn" data-ocr="binary">adaptive_binary</button>
+            </div>
+            <div class="demo-log" id="eval-sim-log"></div>
+        `;
+        const variants = {
+            clahe: '[SMHD Ablation • CLAHE Grayscale] CER: 0.0859 | WER: 0.2500 | Tech-Term Error: 0.0882\n• Flush-left prefix probe recovered 4/4 leading question numbers (28., 25, 30., 31.).',
+            raw: '[SMHD Ablation • raw_gray] CER: 0.1002 | WER: 0.2639 | Tech-Term Error: 0.0882\n• Slightly noisier contrast on faint ink strokes compared to CLAHE.',
+            binary: '[SMHD Ablation • adaptive_binary] CER: 0.1146 | WER: 0.3194 | Tech-Term Error: 0.0882\n• Hard thresholding degrades TrOCR subword confidence and breaks thin strokes.'
+        };
+        const logEl = document.getElementById('eval-sim-log');
+        logEl.textContent = variants.clahe;
+        container.querySelectorAll('[data-ocr]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                container.querySelectorAll('[data-ocr]').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                logEl.textContent = variants[btn.getAttribute('data-ocr')];
+            });
+        });
+        return;
+    }
+
+    if (key === 'placement-hub') {
+        const topics = [
+            { name: 'Arrays & Sliding Window', count: '28 Problems • Easy/Medium' },
+            { name: 'Trees & Binary Search Trees', count: '30 Problems • Traversals & LCA' },
+            { name: 'Graphs, BFS/DFS & Shortest Path', count: '26 Problems • Topological & Dijkstra' },
+            { name: 'Dynamic Programming Patterns', count: '32 Problems • Knapsack, LIS, Grid' }
+        ];
+        container.innerHTML = `
+            <div class="demo-controls">
+                <input type="text" id="hub-mini-search" placeholder="Filter sample DSA topics (e.g. Graphs, DP)..." style="flex:1;padding:7px 11px;border-radius:8px;background:rgba(255,255,255,0.04);border:1px solid var(--border-color);color:var(--text-primary);font-size:0.8rem;outline:none;">
+            </div>
+            <div class="demo-log" id="hub-mini-list"></div>
+        `;
+        const renderHub = (q) => {
+            const matched = topics.filter(t => t.name.toLowerCase().includes(q.toLowerCase()));
+            document.getElementById('hub-mini-list').textContent = matched.length
+                ? matched.map(t => `• ${t.name} (${t.count})`).join('\n')
+                : 'No matching topic in sample preview.';
+        };
+        renderHub('');
+        document.getElementById('hub-mini-search').addEventListener('input', (e) => renderHub(e.target.value));
+        return;
+    }
+
+    if (key === 'grass-robot') {
+        container.innerHTML = `
+            <div class="demo-slider-grid">
+                <div>
+                    <div class="demo-slider-label"><span>Grass Density (Chlorophyll)</span><span id="density-val">65%</span></div>
+                    <input type="range" id="density-slider" min="0" max="100" value="65" style="width:100%;">
+                </div>
+                <div>
+                    <div class="demo-slider-label"><span>Ultrasonic Obstacle Dist</span><span id="dist-val">80 cm</span></div>
+                    <input type="range" id="dist-slider" min="5" max="150" value="80" style="width:100%;">
+                </div>
+            </div>
+            <div class="demo-log" id="robot-sim-log"></div>
+        `;
+        const updateRobot = () => {
+            const d = parseInt(document.getElementById('density-slider').value, 10);
+            const cm = parseInt(document.getElementById('dist-slider').value, 10);
+            document.getElementById('density-val').textContent = `${d}%`;
+            document.getElementById('dist-val').textContent = `${cm} cm`;
+            const stopped = cm < 25;
+            const pwm = stopped ? 0 : Math.min(100, Math.round(30 + d * 0.7));
+            document.getElementById('robot-sim-log').textContent = stopped
+                ? `[SAFETY STOP] Ultrasonic obstacle at ${cm} cm (< 25 cm threshold) -> Blade PWM: 0%`
+                : `[ACTIVE] Chlorophyll density ${d}% • Clear (${cm} cm) -> Adaptive Blade PWM: ${pwm}%`;
+        };
+        updateRobot();
+        document.getElementById('density-slider').addEventListener('input', updateRobot);
+        document.getElementById('dist-slider').addEventListener('input', updateRobot);
+    }
+}
+
+let activeFilterMode = 'resume';
+let activeSkillFilter = null;
+
+function applyProjectVisibility() {
+    const cards = document.querySelectorAll('.project-card[data-category]');
+    const banner = document.getElementById('skill-filter-banner');
+    const bannerLabel = document.getElementById('skill-filter-label');
+
+    cards.forEach(card => {
+        const cat = card.getAttribute('data-category');
+        const skills = (card.getAttribute('data-skills') || '').split(',');
+        const matchesTab = activeFilterMode === 'all' || cat === 'resume';
+        const matchesSkill = !activeSkillFilter || skills.includes(activeSkillFilter.key);
+
+        const show = activeSkillFilter ? matchesSkill : matchesTab;
+        card.classList.toggle('is-hidden', !show);
+        card.classList.toggle('skill-matched', Boolean(activeSkillFilter && matchesSkill));
+        if (show) card.classList.add('visible');
+    });
+
+    if (banner && bannerLabel) {
+        if (activeSkillFilter) {
+            bannerLabel.textContent = activeSkillFilter.label;
+            banner.classList.remove('hidden');
+        } else {
+            banner.classList.add('hidden');
+        }
+    }
+}
+
+function filterProjectsBySkill(key, label) {
+    activeSkillFilter = { key, label };
+    applyProjectVisibility();
+    const projSec = document.getElementById('projects');
+    if (projSec) projSec.scrollIntoView({ behavior: REDUCED_MOTION ? 'auto' : 'smooth' });
+}
+
+function clearSkillFilter() {
+    activeSkillFilter = null;
+    applyProjectVisibility();
+}
+
+let openProjectModal = () => {};
+let closeProjectModal = () => {};
+
 function initProjectsUI() {
     const filterButtons = document.querySelectorAll('.filter-btn');
-    const cards = document.querySelectorAll('.project-card[data-category]');
-
     filterButtons.forEach(btn => {
         btn.addEventListener('click', () => {
-            const filter = btn.getAttribute('data-filter');
+            activeFilterMode = btn.getAttribute('data-filter');
+            activeSkillFilter = null;
             filterButtons.forEach(b => {
                 b.classList.remove('active');
                 b.setAttribute('aria-selected', 'false');
             });
             btn.classList.add('active');
             btn.setAttribute('aria-selected', 'true');
+            applyProjectVisibility();
+        });
+    });
 
-            cards.forEach(card => {
-                const cat = card.getAttribute('data-category');
-                const show = filter === 'all' || cat === 'resume';
-                card.classList.toggle('is-hidden', !show);
-                if (show) {
-                    card.classList.add('visible');
-                }
-            });
+    const clearSkillBtn = document.getElementById('clear-skill-filter');
+    if (clearSkillBtn) clearSkillBtn.addEventListener('click', clearSkillFilter);
+
+    document.querySelectorAll('.skill-interactive').forEach(el => {
+        const trigger = () => {
+            const key = el.getAttribute('data-skill');
+            const label = el.getAttribute('data-skill-label') || key;
+            if (key) filterProjectsBySkill(key, label);
+        };
+        el.addEventListener('click', trigger);
+        el.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                trigger();
+            }
         });
     });
 
@@ -564,19 +983,27 @@ function initProjectsUI() {
     const modalTitle = document.getElementById('modal-title');
     const modalSummary = document.getElementById('modal-summary');
     const modalArch = document.getElementById('modal-architecture');
+    const modalDemo = document.getElementById('modal-demo-container');
     const modalHighlights = document.getElementById('modal-highlights');
     const modalTags = document.getElementById('modal-tags');
     const modalRepoBtn = document.getElementById('modal-repo-btn');
+    const modalShareBtn = document.getElementById('modal-share-btn');
+    let currentProjectKey = null;
 
-    function closeModal() {
-        if (!modal) return;
+    closeProjectModal = function(clearHash = true) {
+        if (!modal || modal.classList.contains('hidden')) return;
         modal.classList.add('hidden');
-        document.body.style.overflow = '';
-    }
+        syncBodyScrollLock();
+        currentProjectKey = null;
+        if (clearHash && window.location.hash.startsWith('#project=')) {
+            history.replaceState(null, '', window.location.pathname + window.location.search + '#projects');
+        }
+    };
 
-    function openModal(key) {
+    openProjectModal = function(key, updateHash = true) {
         const data = PROJECT_DETAILS[key];
         if (!data || !modal) return;
+        currentProjectKey = key;
 
         modalCategory.textContent = data.category;
         modalTitle.textContent = data.title;
@@ -584,14 +1011,16 @@ function initProjectsUI() {
 
         modalArch.innerHTML = data.architecture.map(item => `
             <div class="arch-step">
-                <span class="arch-step-num">${item.step}</span>
-                <span class="arch-step-title">${item.title}</span>
-                <p class="arch-step-desc">${item.desc}</p>
+                <span class="arch-step-num">${escapeHtml(item.step)}</span>
+                <span class="arch-step-title">${escapeHtml(item.title)}</span>
+                <p class="arch-step-desc">${escapeHtml(item.desc)}</p>
             </div>
         `).join('');
 
-        modalHighlights.innerHTML = data.highlights.map(h => `<li>${h}</li>`).join('');
-        modalTags.innerHTML = data.tags.map(t => `<span class="tag">${t}</span>`).join('');
+        renderProjectDemo(key, modalDemo);
+
+        modalHighlights.innerHTML = data.highlights.map(h => `<li>${escapeHtml(h)}</li>`).join('');
+        modalTags.innerHTML = data.tags.map(t => `<span class="tag">${escapeHtml(t)}</span>`).join('');
 
         if (data.repo) {
             modalRepoBtn.href = data.repo;
@@ -599,50 +1028,77 @@ function initProjectsUI() {
         } else {
             modalRepoBtn.classList.add('hidden');
         }
+        if (modalShareBtn) modalShareBtn.textContent = 'Copy Share Link';
 
         modal.classList.remove('hidden');
-        document.body.style.overflow = 'hidden';
+        syncBodyScrollLock();
         closeBtn.focus();
+
+        if (updateHash) {
+            history.replaceState(null, '', `${window.location.pathname}${window.location.search}#project=${key}`);
+        }
+    };
+
+    if (modalShareBtn) {
+        modalShareBtn.addEventListener('click', () => {
+            if (!currentProjectKey) return;
+            const base = (window.location.origin && window.location.origin !== 'null')
+                ? `${window.location.origin}${window.location.pathname}`
+                : 'https://yogananda151.github.io/Yoga_Portfolio/';
+            const shareUrl = `${base}#project=${currentProjectKey}`;
+            copyText(shareUrl).then(() => {
+                modalShareBtn.textContent = 'Link Copied!';
+                setTimeout(() => { modalShareBtn.textContent = 'Copy Share Link'; }, 2000);
+            }).catch(() => {});
+        });
     }
 
     document.querySelectorAll('.project-details-btn').forEach(btn => {
-        btn.addEventListener('click', () => openModal(btn.getAttribute('data-project')));
+        btn.addEventListener('click', () => openProjectModal(btn.getAttribute('data-project')));
     });
 
-    if (closeBtn) closeBtn.addEventListener('click', closeModal);
-    if (backdrop) backdrop.addEventListener('click', closeModal);
-    document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && modal && !modal.classList.contains('hidden')) {
-            closeModal();
+    if (closeBtn) closeBtn.addEventListener('click', () => closeProjectModal(true));
+    if (backdrop) backdrop.addEventListener('click', () => closeProjectModal(true));
+}
+
+function handleProjectDeepLink() {
+    const hashMatch = window.location.hash.match(/^#project=([a-z0-9-]+)$/i);
+    const queryParam = new URLSearchParams(window.location.search).get('project');
+    const targetKey = (hashMatch && hashMatch[1]) || queryParam;
+    if (targetKey && PROJECT_DETAILS[targetKey]) {
+        const card = document.querySelector(`.project-card[data-project-id="${targetKey}"]`);
+        if (card && card.getAttribute('data-category') === 'extra') {
+            activeFilterMode = 'all';
+            document.querySelectorAll('.filter-btn').forEach(b => {
+                const isAll = b.getAttribute('data-filter') === 'all';
+                b.classList.toggle('active', isAll);
+                b.setAttribute('aria-selected', isAll ? 'true' : 'false');
+            });
+            applyProjectVisibility();
         }
-    });
+        const projSec = document.getElementById('projects');
+        if (projSec) projSec.scrollIntoView({ behavior: 'auto' });
+        openProjectModal(targetKey, false);
+    }
 }
 
 // ==========================================
-// 9. TILT EFFECT ON PROJECT CARDS
+// 11. TILT EFFECT ON PROJECT CARDS
 // ==========================================
 if (!REDUCED_MOTION) {
     document.querySelectorAll('[data-tilt]').forEach(card => {
         card.addEventListener('mousemove', (e) => {
             const rect = card.getBoundingClientRect();
-            const x = e.clientX - rect.left;
-            const y = e.clientY - rect.top;
-            const centerX = rect.width / 2;
-            const centerY = rect.height / 2;
-            const rotateX = ((y - centerY) / centerY) * -6;
-            const rotateY = ((x - centerX) / centerX) * 6;
-
+            const rotateX = ((e.clientY - rect.top - rect.height / 2) / (rect.height / 2)) * -6;
+            const rotateY = ((e.clientX - rect.left - rect.width / 2) / (rect.width / 2)) * 6;
             card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-8px)`;
         });
-
-        card.addEventListener('mouseleave', () => {
-            card.style.transform = '';
-        });
+        card.addEventListener('mouseleave', () => { card.style.transform = ''; });
     });
 }
 
 // ==========================================
-// 10. CONTACT FORM & CLIPBOARD ACTIONS
+// 12. CONTACT FORM & CLIPBOARD ACTIONS
 // ==========================================
 function buildContactPayload() {
     const name = document.getElementById('name').value.trim();
@@ -651,7 +1107,7 @@ function buildContactPayload() {
     const message = document.getElementById('message').value.trim();
     const mailSubject = subjectInput || `Portfolio Contact from ${name || 'Visitor'}`;
     const mailBody = `Name: ${name || '-'}\nEmail: ${email || '-'}\n\n${message}`;
-    return { mailSubject, mailBody };
+    return { name, email, mailSubject, mailBody, message };
 }
 
 function showFormFeedback(htmlText) {
@@ -660,26 +1116,55 @@ function showFormFeedback(htmlText) {
     if (textEl) textEl.innerHTML = htmlText;
     if (successMsg) {
         successMsg.classList.remove('hidden');
-        setTimeout(() => successMsg.classList.add('hidden'), 6000);
+        setTimeout(() => successMsg.classList.add('hidden'), 6500);
     }
 }
 
 const contactForm = document.getElementById('contact-form');
 if (contactForm) {
-    contactForm.addEventListener('submit', (e) => {
+    contactForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         const btn = document.getElementById('submit-btn');
-        const { mailSubject, mailBody } = buildContactPayload();
-        const mailtoUrl = `mailto:yogananda1585@gmail.com?subject=${encodeURIComponent(mailSubject)}&body=${encodeURIComponent(mailBody)}`;
+        const payload = buildContactPayload();
 
         btn.disabled = true;
-        btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:18px;height:18px;animation:spin 1s linear infinite"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg> <span>Opening Mail...</span>';
+        btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:18px;height:18px;animation:spin 1s linear infinite"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg> <span>Sending...</span>';
 
+        const resetBtn = () => {
+            btn.disabled = false;
+            btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg> <span>Send Message</span>';
+        };
+
+        if (WEB3FORMS_ACCESS_KEY) {
+            try {
+                const res = await fetch('https://api.web3forms.com/submit', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+                    body: JSON.stringify({
+                        access_key: WEB3FORMS_ACCESS_KEY,
+                        name: payload.name,
+                        email: payload.email,
+                        subject: payload.mailSubject,
+                        message: payload.message
+                    })
+                });
+                const json = await res.json();
+                if (json && json.success) {
+                    resetBtn();
+                    showFormFeedback('Message delivered directly to <strong>yogananda1585@gmail.com</strong>!');
+                    contactForm.reset();
+                    return;
+                }
+            } catch (err) {
+                // Fall back to mailto below
+            }
+        }
+
+        const mailtoUrl = `mailto:yogananda1585@gmail.com?subject=${encodeURIComponent(payload.mailSubject)}&body=${encodeURIComponent(payload.mailBody)}`;
         window.location.href = mailtoUrl;
 
         setTimeout(() => {
-            btn.disabled = false;
-            btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:18px;height:18px"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg> <span>Send Message</span>';
+            resetBtn();
             showFormFeedback('Prepared email to <strong>yogananda1585@gmail.com</strong>. If no mail app opened, use Copy Message or Copy Email.');
             contactForm.reset();
         }, 500);
@@ -689,64 +1174,602 @@ if (contactForm) {
 const copyMsgBtn = document.getElementById('copy-msg-btn');
 if (copyMsgBtn) {
     copyMsgBtn.addEventListener('click', () => {
-        const { mailSubject, mailBody } = buildContactPayload();
-        const formatted = `To: yogananda1585@gmail.com\nSubject: ${mailSubject}\n\n${mailBody}`;
-        if (navigator.clipboard) {
-            navigator.clipboard.writeText(formatted).then(() => {
-                copyMsgBtn.textContent = 'Copied!';
-                showFormFeedback('Copied formatted message to clipboard for <strong>yogananda1585@gmail.com</strong>.');
-                setTimeout(() => { copyMsgBtn.textContent = 'Copy Message'; }, 2000);
-            });
+        const { message, mailSubject, mailBody } = buildContactPayload();
+        if (!message) {
+            showFormFeedback('Enter your message above first, or click <strong>Copy Email</strong>.');
+            const msgInput = document.getElementById('message');
+            if (msgInput) msgInput.focus();
+            return;
         }
+        copyText(`To: yogananda1585@gmail.com\nSubject: ${mailSubject}\n\n${mailBody}`).then(() => {
+            copyMsgBtn.textContent = 'Copied!';
+            showFormFeedback('Copied formatted message to clipboard for <strong>yogananda1585@gmail.com</strong>.');
+            setTimeout(() => { copyMsgBtn.textContent = 'Copy Message'; }, 2000);
+        }).catch(() => {});
     });
 }
 
 const copyEmailBtn = document.getElementById('copy-email-btn');
 if (copyEmailBtn) {
     copyEmailBtn.addEventListener('click', () => {
-        if (navigator.clipboard) {
-            navigator.clipboard.writeText('yogananda1585@gmail.com').then(() => {
-                copyEmailBtn.textContent = 'Copied!';
-                setTimeout(() => { copyEmailBtn.textContent = 'Copy Email'; }, 2000);
-            });
-        }
+        copyText('yogananda1585@gmail.com').then(() => {
+            copyEmailBtn.textContent = 'Copied!';
+            setTimeout(() => { copyEmailBtn.textContent = 'Copy Email'; }, 2000);
+        }).catch(() => {});
     });
 }
 
 // ==========================================
-// 11. LIVE GITHUB REPO COUNT (WITH FALLBACK)
+// 13. LIVE GITHUB STATS & RECENT REPOS
 // ==========================================
-function refreshGitHubStats() {
-    const repoCountEl = document.getElementById('github-repo-count');
-    if (!repoCountEl || typeof fetch === 'undefined') return;
+const FALLBACK_REPOS = [
+    {
+        name: 'EvalScribe',
+        language: 'Python',
+        description: 'Automated Evaluation of Handwritten Theory Examination Answers (TrOCR + SBERT + NLI + Deterministic Scoring).',
+        html_url: 'https://github.com/yogananda151/EvalScribe',
+        pushed_at: '2026-12-14'
+    },
+    {
+        name: 'Multi-agent-system',
+        language: 'Python / Jupyter',
+        description: 'Multi-agent chemistry question generation with Knowledge Graph retrieval and multimodal reasoning.',
+        html_url: 'https://github.com/yogananda151/Multi-agent-system',
+        pushed_at: '2026-11-27'
+    },
+    {
+        name: 'RepoForPlacements',
+        language: 'HTML / JS',
+        description: 'Interactive 2026 placement prep hub with roadmaps, 200 DSA problems, CS fundamentals, and study resources.',
+        html_url: 'https://github.com/yogananda151/RepoForPlacements',
+        pushed_at: '2026-11-05'
+    },
+    {
+        name: 'SEVM_OnlineVotingSystem',
+        language: 'TypeScript',
+        description: 'Smart EVM full-stack electronic voting platform with 3 role portals, 19-table MySQL schema, and OpenCV biometrics.',
+        html_url: 'https://github.com/yogananda151/SEVM_OnlineVotingSystem',
+        pushed_at: '2026-10-16'
+    },
+    {
+        name: 'neetcode-submissions',
+        language: 'Python',
+        description: 'NeetCode.io & algorithmic problem-solving submissions in Python.',
+        html_url: 'https://github.com/yogananda151/neetcode-submissions',
+        pushed_at: '2026-10-13'
+    },
+    {
+        name: 'Spectral_Imputation',
+        language: 'MATLAB / HTML',
+        description: 'Time-series air-pollution reconstruction comparing 10 spectral and ML imputation algorithms across 26 cities.',
+        html_url: 'https://github.com/yogananda151/Spectral_Imputation',
+        pushed_at: '2026-05-09'
+    }
+];
 
+function renderGitHubActivity(repos, isLive) {
+    const grid = document.getElementById('github-activity-grid');
+    const badge = document.getElementById('github-sync-badge');
+    if (!grid) return;
+
+    grid.innerHTML = repos.slice(0, 6).map(r => {
+        const dateStr = r.pushed_at ? String(r.pushed_at).slice(0, 10) : 'Recent';
+        const desc = r.description || 'Engineering project repository on GitHub.';
+        const lang = r.language || 'Code';
+        return `
+            <a href="${escapeHtml(r.html_url)}" target="_blank" rel="noopener noreferrer" class="gh-repo-card glass-card">
+                <div class="gh-repo-top">
+                    <span class="gh-repo-name">${escapeHtml(r.name)}</span>
+                    <span class="gh-repo-lang">${escapeHtml(lang)}</span>
+                </div>
+                <p class="gh-repo-desc">${escapeHtml(desc)}</p>
+                <div class="gh-repo-meta">
+                    <span>Updated ${escapeHtml(dateStr)}</span>
+                    <span>View Repo &rarr;</span>
+                </div>
+            </a>
+        `;
+    }).join('');
+
+    if (badge) {
+        badge.textContent = isLive ? 'Live API • @yogananda151' : 'Synced Snapshot • @yogananda151';
+    }
+}
+
+function refreshGitHubStats() {
+    renderGitHubActivity(FALLBACK_REPOS, false);
+    if (typeof fetch === 'undefined') return;
+
+    const repoCountEl = document.getElementById('github-repo-count');
     fetch('https://api.github.com/users/yogananda151')
-        .then(res => res.ok ? res.json() : null)
+        .then(res => (res.ok ? res.json() : null))
         .then(data => {
-            if (data && typeof data.public_repos === 'number' && data.public_repos > 0) {
-                repoCountEl.textContent = String(data.public_repos);
+            if (repoCountEl && data && typeof data.public_repos === 'number' && data.public_repos > 0) {
+                repoCountEl.textContent = `${data.public_repos}+`;
             }
         })
-        .catch(() => {
-            // Keep static 15+ fallback silently
-        });
+        .catch(() => {});
+
+    fetch('https://api.github.com/users/yogananda151/repos?sort=updated&per_page=6')
+        .then(res => (res.ok ? res.json() : null))
+        .then(repos => {
+            if (Array.isArray(repos) && repos.length > 0 && repos[0].name) {
+                renderGitHubActivity(repos, true);
+            }
+        })
+        .catch(() => {});
 }
 
 // ==========================================
-// 12. CSS SPIN KEYFRAME
+// 14. COMMAND PALETTE (CTRL+K)
+// ==========================================
+let openCommandPalette = () => {};
+let closeCommandPalette = () => {};
+
+function initCommandPalette() {
+    const palette = document.getElementById('cmd-palette');
+    const backdrop = document.getElementById('cmd-backdrop');
+    const input = document.getElementById('cmd-input');
+    const resultsEl = document.getElementById('cmd-results');
+    const trigger = document.getElementById('cmd-trigger');
+    const mobileTrigger = document.getElementById('mobile-cmd-btn');
+    if (!palette || !input || !resultsEl) return;
+
+    const items = [
+        { title: 'Project: Multi-Agent Chemistry System', type: 'Architecture + Demo', keys: 'multi agent chemistry qdrant networkx', run: () => openProjectModal('multi-agent') },
+        { title: 'Project: Smart EVM', type: 'Architecture + Demo', keys: 'smart evm voting opencv fastapi mysql', run: () => openProjectModal('smart-evm') },
+        { title: 'Project: Spectral Imputation', type: 'Architecture + Demo', keys: 'spectral imputation matlab dct ksvd svr', run: () => openProjectModal('spectral') },
+        { title: 'Project: EvalScribe', type: 'Architecture + Demo', keys: 'evalscribe trocr sbert deberta ocr', run: () => openProjectModal('evalscribe') },
+        { title: 'Project: Placement & Resource Hub 2026', type: 'Architecture + Demo', keys: 'placement hub dsa resources', run: () => openProjectModal('placement-hub') },
+        { title: 'Project: Adaptive Grass Cutting Robot', type: 'Architecture + Demo', keys: 'grass robot arduino pwm', run: () => openProjectModal('grass-robot') },
+        { title: 'Go to About Me', type: 'Section', keys: 'about bio amrita kadapa', run: () => document.getElementById('about').scrollIntoView({ behavior: 'smooth' }) },
+        { title: 'Go to Featured Projects', type: 'Section', keys: 'projects portfolio', run: () => document.getElementById('projects').scrollIntoView({ behavior: 'smooth' }) },
+        { title: 'Go to Education Timeline', type: 'Section', keys: 'education cgpa 7.00 amrita', run: () => document.getElementById('education').scrollIntoView({ behavior: 'smooth' }) },
+        { title: 'Go to Tech Stack & Skills', type: 'Section', keys: 'skills python typescript pytorch', run: () => document.getElementById('skills').scrollIntoView({ behavior: 'smooth' }) },
+        { title: 'Go to Coding Profiles & GitHub', type: 'Section', keys: 'coding leetcode github 270 1698', run: () => document.getElementById('coding').scrollIntoView({ behavior: 'smooth' }) },
+        { title: 'Go to Contact Section', type: 'Section', keys: 'contact email phone hire', run: () => document.getElementById('contact').scrollIntoView({ behavior: 'smooth' }) },
+        { title: 'Open Resume (Yoga_resume.pdf)', type: 'Document', keys: 'resume cv pdf download', run: () => window.open('Yoga_resume.pdf', '_blank', 'noopener,noreferrer') },
+        { title: 'Open Developer Terminal (>_)', type: 'Tool', keys: 'terminal cli shell', run: () => openTerminal() },
+        { title: 'Open Portfolio AI Copilot', type: 'Assistant', keys: 'ai copilot chat ask', run: () => openCopilot() },
+        { title: 'Switch Theme Preset', type: 'Appearance', keys: 'theme color purple cyan emerald minimal', run: () => cycleTheme() },
+        { title: 'Copy Email (yogananda1585@gmail.com)', type: 'Action', keys: 'copy email gmail', run: () => copyText('yogananda1585@gmail.com') }
+    ];
+
+    let filtered = items;
+    let selectedIdx = 0;
+
+    function renderList() {
+        if (!filtered.length) {
+            resultsEl.innerHTML = '<div class="cmd-item"><span>No matching commands found</span><span class="cmd-item-type">-</span></div>';
+            return;
+        }
+        resultsEl.innerHTML = filtered.map((item, idx) => `
+            <button type="button" class="cmd-item ${idx === selectedIdx ? 'selected' : ''}" data-cmd-idx="${idx}">
+                <span>${escapeHtml(item.title)}</span>
+                <span class="cmd-item-type">${escapeHtml(item.type)}</span>
+            </button>
+        `).join('');
+        resultsEl.querySelectorAll('[data-cmd-idx]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const idx = parseInt(btn.getAttribute('data-cmd-idx'), 10);
+                executeItem(idx);
+            });
+        });
+    }
+
+    function executeItem(idx) {
+        const item = filtered[idx];
+        closeCommandPalette();
+        if (item) item.run();
+    }
+
+    closeCommandPalette = function() {
+        palette.classList.add('hidden');
+        syncBodyScrollLock();
+    };
+
+    openCommandPalette = function() {
+        closeMobileMenu();
+        input.value = '';
+        filtered = items;
+        selectedIdx = 0;
+        renderList();
+        palette.classList.remove('hidden');
+        syncBodyScrollLock();
+        setTimeout(() => input.focus(), 20);
+    };
+
+    input.addEventListener('input', () => {
+        const q = input.value.trim().toLowerCase();
+        filtered = !q ? items : items.filter(it => (it.title + ' ' + it.keys).toLowerCase().includes(q));
+        selectedIdx = 0;
+        renderList();
+    });
+
+    input.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            if (filtered.length) selectedIdx = (selectedIdx + 1) % filtered.length;
+            renderList();
+        } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            if (filtered.length) selectedIdx = (selectedIdx - 1 + filtered.length) % filtered.length;
+            renderList();
+        } else if (e.key === 'Enter') {
+            e.preventDefault();
+            executeItem(selectedIdx);
+        }
+    });
+
+    if (trigger) trigger.addEventListener('click', openCommandPalette);
+    if (mobileTrigger) mobileTrigger.addEventListener('click', openCommandPalette);
+    if (backdrop) backdrop.addEventListener('click', closeCommandPalette);
+}
+
+// ==========================================
+// 15. INTERACTIVE DEVELOPER TERMINAL
+// ==========================================
+let openTerminal = () => {};
+let closeTerminal = () => {};
+
+function initTerminal() {
+    const modal = document.getElementById('terminal-modal');
+    const backdrop = document.getElementById('terminal-backdrop');
+    const closeBtn = document.getElementById('terminal-close');
+    const trigger = document.getElementById('terminal-trigger');
+    const mobileTrigger = document.getElementById('mobile-terminal-btn');
+    const output = document.getElementById('terminal-output');
+    const form = document.getElementById('terminal-form');
+    const input = document.getElementById('terminal-input');
+    if (!modal || !output || !form || !input) return;
+
+    const history = [];
+    let histIdx = -1;
+
+    function printLine(text, cls = '') {
+        const div = document.createElement('div');
+        div.className = 'term-line' + (cls ? ' ' + cls : '');
+        div.textContent = text;
+        output.appendChild(div);
+        output.scrollTop = output.scrollHeight;
+    }
+
+    function runCommand(raw) {
+        const cmd = raw.trim();
+        if (!cmd) return;
+        history.push(cmd);
+        histIdx = history.length;
+        printLine(`yogananda@ai:~$ ${cmd}`, 'cmd');
+
+        const lower = cmd.toLowerCase();
+        const parts = lower.split(/\s+/);
+        const base = parts[0];
+        const arg = parts.slice(1).join(' ');
+
+        if (base === 'help') {
+            printLine(
+                'Available commands:\n' +
+                '  whoami          Profile summary & education\n' +
+                '  projects        List flagship & GitHub projects\n' +
+                '  open <name>     Open project modal (multi-agent | smart-evm | spectral | evalscribe)\n' +
+                '  skills [--ai|--web|--db]  Show technical stack\n' +
+                '  leetcode        DSA problems solved & rating\n' +
+                '  github          GitHub profile & top repositories\n' +
+                '  resume          Open Yoga_resume.pdf\n' +
+                '  theme <name>    Switch theme (purple | cyan | emerald | minimal)\n' +
+                '  contact         Show email, phone, LinkedIn\n' +
+                '  clear | exit    Clear terminal or close'
+            );
+        } else if (base === 'whoami') {
+            printLine(
+                'K. Yogananda Reddy | Kadapa, Andhra Pradesh, India\n' +
+                'B.E. Computer Science & AI — Amrita Vishwa Vidyapeetham, Coimbatore (2024 - 2028)\n' +
+                'CGPA: 7.00/10 (through Semester V) | Intermediate: 83.8%',
+                'ok'
+            );
+        } else if (base === 'projects') {
+            printLine(
+                'Resume Flagships:\n' +
+                '  [multi-agent] Multi-Agent Chemistry Question Generation System (200 MCQs, ~20 deduped)\n' +
+                '  [smart-evm]   Smart EVM (3 portals, 19-table MySQL, YuNet+SFace 128D, SHA-256 VVPAT)\n' +
+                '  [spectral]    Spectral Imputation (10 methods, 26 cities, 29,531 records, 0.0001s-0.0193s)\n' +
+                'More GitHub Work:\n' +
+                '  [evalscribe]  EvalScribe (TrOCR + SBERT + DeBERTa NLI, 21/21 tests)\n' +
+                '  [placement-hub] Placement & Resource Hub 2026 (200 DSA problems)\n' +
+                '  [grass-robot] Adaptive Grass Cutting Robot (Arduino + PWM)\n' +
+                'Tip: run "open multi-agent" to inspect architecture & live sandbox.'
+            );
+        } else if (base === 'open') {
+            const aliasMap = {
+                'multi-agent': 'multi-agent',
+                multiagent: 'multi-agent',
+                chemistry: 'multi-agent',
+                'smart-evm': 'smart-evm',
+                evm: 'smart-evm',
+                spectral: 'spectral',
+                evalscribe: 'evalscribe',
+                placement: 'placement-hub',
+                'placement-hub': 'placement-hub',
+                robot: 'grass-robot',
+                'grass-robot': 'grass-robot'
+            };
+            const target = aliasMap[arg];
+            if (target) {
+                printLine(`Opening ${PROJECT_DETAILS[target].title}...`, 'ok');
+                closeTerminal();
+                openProjectModal(target);
+            } else {
+                printLine('Unknown project. Try: open multi-agent | smart-evm | spectral | evalscribe', 'err');
+            }
+        } else if (base === 'skills') {
+            if (arg === '--ai') {
+                printLine('AI/ML: PyTorch, Scikit-learn, NumPy, Pandas, Matplotlib, LLMs, Qdrant, NetworkX, OpenCV, RDKit', 'ok');
+            } else if (arg === '--web') {
+                printLine('Web: React, TypeScript, FastAPI, Node.js, Flask, REST APIs, HTML, CSS, JavaScript', 'ok');
+            } else if (arg === '--db') {
+                printLine('Databases & Tools: MySQL, MongoDB, Qdrant, Git, GitHub', 'ok');
+            } else {
+                printLine(
+                    'Languages: Python, TypeScript, Java, SQL, JavaScript, MATLAB\n' +
+                    'Web:       React, Node.js, FastAPI, Flask, REST APIs, HTML, CSS\n' +
+                    'AI/ML:     PyTorch, Scikit-learn, NumPy, Pandas, Matplotlib, LLMs\n' +
+                    'Databases: MySQL, MongoDB, Qdrant | Tools: Git, GitHub'
+                );
+            }
+        } else if (base === 'leetcode') {
+            printLine('LeetCode (@yogananda151): 270+ DSA Problems Solved | Contest Rating: 1,698', 'ok');
+        } else if (base === 'github') {
+            printLine('GitHub: https://github.com/yogananda151 (15+ Public Repos: EvalScribe, Multi-agent-system, SEVM_OnlineVotingSystem, Spectral_Imputation, RepoForPlacements)');
+        } else if (base === 'resume') {
+            printLine('Opening Yoga_resume.pdf...', 'ok');
+            window.open('Yoga_resume.pdf', '_blank', 'noopener,noreferrer');
+        } else if (base === 'contact') {
+            printLine(
+                'Email:    yogananda1585@gmail.com\n' +
+                'Phone:    +91 93473 30306\n' +
+                'LinkedIn: https://www.linkedin.com/in/yogananda-reddy-katterapalle-460962343',
+                'ok'
+            );
+        } else if (base === 'theme') {
+            if (THEME_CONFIG[arg]) {
+                applyTheme(arg, true);
+                printLine(`Switched theme to ${THEME_CONFIG[arg].label}`, 'ok');
+            } else {
+                printLine('Usage: theme purple | cyan | emerald | minimal', 'err');
+            }
+        } else if (base === 'clear') {
+            output.innerHTML = '';
+        } else if (base === 'exit') {
+            closeTerminal();
+        } else {
+            printLine(`Command not found: "${cmd}". Type "help" for available commands.`, 'err');
+        }
+    }
+
+    closeTerminal = function() {
+        modal.classList.add('hidden');
+        syncBodyScrollLock();
+    };
+
+    openTerminal = function() {
+        closeMobileMenu();
+        if (!output.childElementCount) {
+            printLine('Welcome to Yogananda Portfolio CLI v2.0 — type "help" to explore.', 'ok');
+        }
+        modal.classList.remove('hidden');
+        syncBodyScrollLock();
+        setTimeout(() => input.focus(), 20);
+    };
+
+    form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const val = input.value;
+        input.value = '';
+        runCommand(val);
+    });
+
+    input.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowUp' && history.length) {
+            e.preventDefault();
+            histIdx = Math.max(0, histIdx - 1);
+            input.value = history[histIdx] || '';
+        } else if (e.key === 'ArrowDown' && history.length) {
+            e.preventDefault();
+            histIdx = Math.min(history.length, histIdx + 1);
+            input.value = history[histIdx] || '';
+        }
+    });
+
+    modal.querySelectorAll('.term-chip').forEach(chip => {
+        chip.addEventListener('click', () => runCommand(chip.getAttribute('data-cmd')));
+    });
+
+    if (trigger) trigger.addEventListener('click', openTerminal);
+    if (mobileTrigger) mobileTrigger.addEventListener('click', openTerminal);
+    if (closeBtn) closeBtn.addEventListener('click', closeTerminal);
+    if (backdrop) backdrop.addEventListener('click', closeTerminal);
+}
+
+// ==========================================
+// 16. CLIENT-SIDE PORTFOLIO AI COPILOT
+// ==========================================
+let openCopilot = () => {};
+
+function initCopilot() {
+    const fab = document.getElementById('copilot-fab');
+    const panel = document.getElementById('copilot-panel');
+    const closeBtn = document.getElementById('copilot-close');
+    const messagesEl = document.getElementById('copilot-messages');
+    const form = document.getElementById('copilot-form');
+    const input = document.getElementById('copilot-input');
+    if (!fab || !panel || !messagesEl || !form || !input) return;
+
+    const KB = [
+        {
+            keywords: ['agent', 'chemistry', 'mcq', 'qdrant', 'networkx', 'rdkit', 'graphrag', 'pipeline', '4-agent'],
+            answer: 'The Multi-Agent Chemistry Question Generation System uses a 4-agent pipeline combining NetworkX Knowledge Graphs, Qdrant 384D FastEmbed retrieval (RRF), NCERT prompt guardrails, and RDKit/Matplotlib synthesis. It generated 200 MCQs with solutions & diagrams and identified/regenerated ~20 duplicate pairs.',
+            actions: [{ label: 'Open Architecture + Demo', run: () => openProjectModal('multi-agent') }]
+        },
+        {
+            keywords: ['evm', 'voting', 'election', 'face', 'facial', 'yunet', 'sface', 'mysql', '19', 'vvpat', 'sha', 'fastapi'],
+            answer: 'Smart EVM is a full-stack voting platform with 3 role-specific portals (Commissioner, Polling Officer, Voter Kiosk), a 19-table MySQL relational schema, JWT/RBAC, OpenCV YuNet + 128D SFace biometric matching, SHA-256 integrity verification, and digital VVPAT.',
+            actions: [{ label: 'Open Smart EVM Demo', run: () => openProjectModal('smart-evm') }]
+        },
+        {
+            keywords: ['spectral', 'imputation', 'matlab', 'dct', 'ksvd', 'k-svd', 'pca', 'svr', 'fir', 'pollution', 'shillong', 'cities'],
+            answer: 'Spectral Imputation benchmarks 10 reconstruction methods (DCT, FIR Filtering, K-SVD, PCA, SVR, interpolation) across air-pollution data for 26 cities and 29,531 records—recording CPU execution times of 0.0001 s to 0.0193 s on the Shillong NO2 dataset.',
+            actions: [{ label: 'Try Signal Visualizer', run: () => openProjectModal('spectral') }]
+        },
+        {
+            keywords: ['evalscribe', 'handwritten', 'trocr', 'ocr', 'sbert', 'deberta', 'nli', 'exam'],
+            answer: 'EvalScribe automates evaluation of handwritten theory answers by decoupling OpenCV/TrOCR perception (0.0859 CER with CLAHE + prefix probing), SBERT + DeBERTa NLI grounding, structured LLM assessment, and deterministic rubric scoring (21/21 tests passing).',
+            actions: [{ label: 'Inspect EvalScribe', run: () => openProjectModal('evalscribe') }]
+        },
+        {
+            keywords: ['cgpa', 'gpa', 'education', 'college', 'amrita', 'narayana', 'degree', 'semester', 'bachelor', 'graduation'],
+            answer: 'Yogananda is pursuing a B.E. in Computer Science and Artificial Intelligence at Amrita Vishwa Vidyapeetham, Coimbatore (2024 – 2028) with a CGPA of 7.00/10 through Semester V. Previously scored 83.8% at Narayana Junior College (2022 – 2024).',
+            actions: [{ label: 'View Education', run: () => document.getElementById('education').scrollIntoView({ behavior: 'smooth' }) }]
+        },
+        {
+            keywords: ['skill', 'stack', 'tech', 'python', 'typescript', 'pytorch', 'react', 'flask', 'java', 'sql', 'mongodb', 'llm'],
+            answer: 'Core stack: Python, TypeScript, Java, SQL | React, Node.js, FastAPI, Flask, REST APIs | PyTorch, Scikit-learn, NumPy, Pandas, Matplotlib, LLMs | MySQL, MongoDB, Qdrant | Git & GitHub. You can click any skill in the Tech Stack section to filter matching projects!',
+            actions: [{ label: 'Explore Tech Stack', run: () => document.getElementById('skills').scrollIntoView({ behavior: 'smooth' }) }]
+        },
+        {
+            keywords: ['leetcode', 'dsa', 'rating', 'contest', 'neetcode', 'coding', 'github', 'repos'],
+            answer: 'On LeetCode (@yogananda151), Yogananda has solved 270+ DSA problems with a Contest Rating of 1,698. On GitHub (@yogananda151), he maintains 15+ public repositories including EvalScribe, Multi-agent-system, SEVM_OnlineVotingSystem, and neetcode-submissions.',
+            actions: [{ label: 'Go to Coding Profiles', run: () => document.getElementById('coding').scrollIntoView({ behavior: 'smooth' }) }]
+        },
+        {
+            keywords: ['contact', 'email', 'phone', 'hire', 'linkedin', 'resume', 'cv', 'location', 'kadapa'],
+            answer: 'You can reach K. Yogananda Reddy at yogananda1585@gmail.com or +91 93473 30306 (Kadapa, Andhra Pradesh). His updated resume PDF and LinkedIn profile are linked right here.',
+            actions: [
+                { label: 'Open Resume PDF', run: () => window.open('Yoga_resume.pdf', '_blank', 'noopener,noreferrer') },
+                { label: 'Copy Email', run: () => copyText('yogananda1585@gmail.com') }
+            ]
+        }
+    ];
+
+    function appendMessage(role, text, actions = []) {
+        const bubble = document.createElement('div');
+        bubble.className = `copilot-msg ${role}`;
+        const p = document.createElement('p');
+        p.textContent = text;
+        bubble.appendChild(p);
+
+        if (actions.length) {
+            const actWrap = document.createElement('div');
+            actWrap.className = 'copilot-msg-actions';
+            actions.forEach(a => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'copilot-action-link';
+                btn.textContent = a.label;
+                btn.addEventListener('click', () => {
+                    if (window.innerWidth <= 768) panel.classList.add('hidden');
+                    a.run();
+                });
+                actWrap.appendChild(btn);
+            });
+            bubble.appendChild(actWrap);
+        }
+
+        messagesEl.appendChild(bubble);
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    function answerQuery(query) {
+        const clean = query.trim();
+        if (!clean) return;
+        appendMessage('user', clean);
+
+        const qLower = clean.toLowerCase();
+        let best = null;
+        let bestScore = 0;
+
+        KB.forEach(entry => {
+            let score = 0;
+            entry.keywords.forEach(kw => {
+                if (qLower.includes(kw)) score += kw.length > 4 ? 2 : 1;
+            });
+            if (score > bestScore) {
+                bestScore = score;
+                best = entry;
+            }
+        });
+
+        if (best && bestScore > 0) {
+            appendMessage('bot', best.answer, best.actions);
+        } else {
+            appendMessage(
+                'bot',
+                "I can answer questions about Yogananda's 4-agent chemistry MCQ pipeline, Smart EVM, Spectral Imputation, EvalScribe, tech stack, 7.00 CGPA, LeetCode stats (270+ solved, 1,698 rating), or contact details!",
+                [
+                    { label: 'Open Resume PDF', run: () => window.open('Yoga_resume.pdf', '_blank', 'noopener,noreferrer') },
+                    { label: 'View Projects', run: () => document.getElementById('projects').scrollIntoView({ behavior: 'smooth' }) }
+                ]
+            );
+        }
+    }
+
+    openCopilot = function() {
+        panel.classList.remove('hidden');
+        if (!messagesEl.childElementCount) {
+            appendMessage('bot', 'Hi! Ask me anything about K. Yogananda Reddy’s projects, AI architecture, skills, CGPA, or coding profiles.');
+        }
+        setTimeout(() => input.focus(), 20);
+    };
+
+    fab.addEventListener('click', () => {
+        if (panel.classList.contains('hidden')) openCopilot();
+        else panel.classList.add('hidden');
+    });
+
+    if (closeBtn) closeBtn.addEventListener('click', () => panel.classList.add('hidden'));
+
+    panel.querySelectorAll('.copilot-chip').forEach(chip => {
+        chip.addEventListener('click', () => answerQuery(chip.getAttribute('data-query')));
+    });
+
+    form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const q = input.value;
+        input.value = '';
+        answerQuery(q);
+    });
+}
+
+// ==========================================
+// 17. GLOBAL KEYBOARD SHORTCUTS
+// ==========================================
+document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        const palette = document.getElementById('cmd-palette');
+        if (palette && palette.classList.contains('hidden')) openCommandPalette();
+        else closeCommandPalette();
+        return;
+    }
+
+    if (e.key === 'Escape') {
+        const palette = document.getElementById('cmd-palette');
+        const term = document.getElementById('terminal-modal');
+        const modal = document.getElementById('project-modal');
+        const copilot = document.getElementById('copilot-panel');
+        if (palette && !palette.classList.contains('hidden')) closeCommandPalette();
+        else if (term && !term.classList.contains('hidden')) closeTerminal();
+        else if (modal && !modal.classList.contains('hidden')) closeProjectModal(true);
+        else if (copilot && !copilot.classList.contains('hidden')) copilot.classList.add('hidden');
+    }
+});
+
+// ==========================================
+// 18. CSS SPIN KEYFRAME & TYPING EFFECT
 // ==========================================
 const spinStyle = document.createElement('style');
-spinStyle.textContent = `
-@keyframes spin {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
-}
-`;
+spinStyle.textContent = '@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }';
 document.head.appendChild(spinStyle);
 
-// ==========================================
-// 13. SMOOTH TYPING EFFECT ON HERO
-// ==========================================
 (function() {
     const phrases = [
         'Generative AI Enthusiast',
@@ -755,7 +1778,6 @@ document.head.appendChild(spinStyle);
         'Python & TypeScript Developer',
         'CS & AI Engineering Student'
     ];
-
     const heroRole = document.querySelector('.hero-role');
     if (!heroRole || REDUCED_MOTION) return;
 
@@ -765,64 +1787,36 @@ document.head.appendChild(spinStyle);
 
     function type() {
         const currentPhrase = phrases[phraseIndex];
-
-        if (isDeleting) {
-            heroRole.textContent = currentPhrase.substring(0, charIndex - 1);
-            charIndex--;
-        } else {
-            heroRole.textContent = currentPhrase.substring(0, charIndex + 1);
-            charIndex++;
-        }
+        heroRole.textContent = isDeleting
+            ? currentPhrase.substring(0, --charIndex)
+            : currentPhrase.substring(0, ++charIndex);
 
         if (!isDeleting && charIndex === currentPhrase.length) {
             isDeleting = true;
             setTimeout(type, 2000);
             return;
         }
-
         if (isDeleting && charIndex === 0) {
             isDeleting = false;
             phraseIndex = (phraseIndex + 1) % phrases.length;
         }
-
         setTimeout(type, isDeleting ? 60 : 100);
     }
-
     setTimeout(type, 1500);
 })();
 
 // ==========================================
-// 14. SMOOTH RAF CURSOR GLOW EFFECT
+// 19. SMOOTH RAF CURSOR GLOW EFFECT
 // ==========================================
 (function() {
     if (REDUCED_MOTION || window.innerWidth <= 768) return;
 
     const cursor = document.createElement('div');
-    cursor.style.cssText = `
-        position: fixed;
-        width: 20px;
-        height: 20px;
-        background: radial-gradient(circle, rgba(139, 92, 246, 0.4), transparent);
-        border-radius: 50%;
-        pointer-events: none;
-        z-index: 9999;
-        transform: translate(-50%, -50%);
-        display: block;
-    `;
+    cursor.style.cssText = 'position:fixed;width:20px;height:20px;background:radial-gradient(circle,rgba(139,92,246,0.4),transparent);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);';
     document.body.appendChild(cursor);
 
     const trail = document.createElement('div');
-    trail.style.cssText = `
-        position: fixed;
-        width: 40px;
-        height: 40px;
-        border: 1px solid rgba(139, 92, 246, 0.22);
-        border-radius: 50%;
-        pointer-events: none;
-        z-index: 9998;
-        transform: translate(-50%, -50%);
-        display: block;
-    `;
+    trail.style.cssText = 'position:fixed;width:40px;height:40px;border:1px solid rgba(139,92,246,0.22);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);';
     document.body.appendChild(trail);
 
     let mouseX = -100, mouseY = -100;
@@ -846,11 +1840,25 @@ document.head.appendChild(spinStyle);
 })();
 
 // ==========================================
-// 15. INITIALIZE ALL ON DOM READY
+// 20. INITIALIZE ALL ON DOM READY
 // ==========================================
 window.addEventListener('DOMContentLoaded', () => {
+    let savedTheme = 'purple';
+    try { savedTheme = localStorage.getItem('ynr_theme') || 'purple'; } catch (e) {}
+    applyTheme(savedTheme, true);
+
+    const themeBtn = document.getElementById('theme-toggle');
+    const mobileThemeBtn = document.getElementById('mobile-theme-btn');
+    if (themeBtn) themeBtn.addEventListener('click', cycleTheme);
+    if (mobileThemeBtn) mobileThemeBtn.addEventListener('click', () => { cycleTheme(); closeMobileMenu(); });
+
     initObservers();
     initProjectsUI();
+    initCommandPalette();
+    initTerminal();
+    initCopilot();
     animateCounters();
     refreshGitHubStats();
+    handleProjectDeepLink();
+    window.addEventListener('hashchange', handleProjectDeepLink);
 });

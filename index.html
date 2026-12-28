@@ -27,6 +27,7 @@
 </head>
 <body>
 
+    <div id="scroll-progress" class="scroll-progress" aria-hidden="true"></div>
     <div id="vanta-bg"></div>
     <canvas id="particles-canvas"></canvas>
 
@@ -47,8 +48,19 @@
                 <li><a href="#coding" class="nav-link">Coding</a></li>
                 <li><a href="#contact" class="nav-link">Contact</a></li>
             </ul>
-            <div class="nav-cta">
-                <a href="#contact" class="btn-primary">Hire Me</a>
+            <div class="nav-actions">
+                <button type="button" class="nav-icon-btn" id="cmd-trigger" title="Command Palette (Ctrl+K)" aria-label="Open Command Palette">
+                    <span>&#8984;K</span>
+                </button>
+                <button type="button" class="nav-icon-btn" id="terminal-trigger" title="Developer Terminal" aria-label="Open Developer Terminal">
+                    <span>&gt;_</span>
+                </button>
+                <button type="button" class="nav-icon-btn" id="theme-toggle" title="Theme: Neon Purple" aria-label="Switch Theme Preset">
+                    <span class="theme-swatch" id="theme-swatch"></span>
+                </button>
+                <div class="nav-cta">
+                    <a href="#contact" class="btn-primary nav-hire-btn"><span>Hire Me</span></a>
+                </div>
             </div>
             <button class="hamburger" id="hamburger" aria-label="Toggle navigation menu">
                 <span></span><span></span><span></span>
@@ -260,8 +272,13 @@
                 <button type="button" class="filter-btn" data-filter="all" role="tab" aria-selected="false">All Featured Work (6)</button>
             </div>
 
+            <div id="skill-filter-banner" class="skill-filter-banner hidden">
+                <span>Showing projects using <strong id="skill-filter-label"></strong></span>
+                <button type="button" id="clear-skill-filter" class="clear-skill-btn">Clear Filter &times;</button>
+            </div>
+
             <div class="projects-grid">
-                <div class="project-card glass-card" data-tilt data-category="resume">
+                <div class="project-card glass-card" data-tilt data-category="resume" data-project-id="multi-agent" data-skills="python,qdrant,networkx,pytorch,rdkit,llms,matplotlib,git,github">
                     <div class="card-top">
                         <div class="project-icon-badge" style="background: linear-gradient(135deg, #8b5cf6, #ec4899);">
                             <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
@@ -298,7 +315,7 @@
                     <div class="project-card-glow"></div>
                 </div>
 
-                <div class="project-card glass-card" data-tilt data-category="resume">
+                <div class="project-card glass-card" data-tilt data-category="resume" data-project-id="smart-evm" data-skills="python,fastapi,react,typescript,mysql,opencv,sql,javascript,html,css,rest-apis,jwt,sha-256,git,github">
                     <div class="card-top">
                         <div class="project-icon-badge" style="background: linear-gradient(135deg, #f97316, #ef4444);">
                             <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
@@ -336,7 +353,7 @@
                     <div class="project-card-glow"></div>
                 </div>
 
-                <div class="project-card glass-card" data-tilt data-category="resume">
+                <div class="project-card glass-card" data-tilt data-category="resume" data-project-id="spectral" data-skills="matlab,dct,fir,k-svd,pca,svr,numpy,pandas,scikit-learn,matplotlib,git,github">
                     <div class="card-top">
                         <div class="project-icon-badge" style="background: linear-gradient(135deg, #06b6d4, #0ea5e9);">
                             <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
@@ -375,7 +392,7 @@
                 </div>
 
                 <!-- Extra GitHub & Engineering Work (Hidden under Resume Projects filter) -->
-                <div class="project-card glass-card is-hidden" data-tilt data-category="extra">
+                <div class="project-card glass-card is-hidden" data-tilt data-category="extra" data-project-id="evalscribe" data-skills="python,trocr,opencv,sbert,pytorch,fastapi,llms,pydantic,git,github">
                     <div class="card-top">
                         <div class="project-icon-badge" style="background: linear-gradient(135deg, #10b981, #3b82f6);">
                             <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M9 15l2 2 4-4"/></svg>
@@ -413,7 +430,7 @@
                     <div class="project-card-glow"></div>
                 </div>
 
-                <div class="project-card glass-card is-hidden" data-tilt data-category="extra">
+                <div class="project-card glass-card is-hidden" data-tilt data-category="extra" data-project-id="placement-hub" data-skills="html,css,javascript,dsa,git,github">
                     <div class="card-top">
                         <div class="project-icon-badge" style="background: linear-gradient(135deg, #eab308, #f97316);">
                             <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
@@ -449,7 +466,7 @@
                     <div class="project-card-glow"></div>
                 </div>
 
-                <div class="project-card glass-card is-hidden" data-tilt data-category="extra">
+                <div class="project-card glass-card is-hidden" data-tilt data-category="extra" data-project-id="grass-robot" data-skills="arduino,c-cpp,pwm,sensors">
                     <div class="card-top">
                         <div class="project-icon-badge" style="background: linear-gradient(135deg, #06b6d4, #14b8a6);">
                             <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>
@@ -557,22 +574,22 @@
             <div class="section-header">
                 <h2 class="section-title gradient-text-pink">Tech Stack</h2>
                 <div class="section-line"></div>
-                <p class="section-subtitle">Technologies and tools I use to build intelligent systems</p>
+                <p class="section-subtitle">Technologies and tools I use to build intelligent systems &mdash; click any skill to filter matching projects</p>
             </div>
 
             <div class="skills-grid">
                 <div class="skill-category-card glass-card">
                     <h3 class="skill-cat-title">Programming Languages</h3>
                     <div class="skill-bars">
-                        <div class="skill-bar-item">
+                        <div class="skill-bar-item skill-interactive" data-skill="python" data-skill-label="Python" role="button" tabindex="0">
                             <div class="skill-bar-header"><span class="skill-name">Python</span><span class="skill-context">Multi-Agent &bull; Smart EVM &bull; EvalScribe</span></div>
                             <div class="bar-track"><div class="bar-fill" data-width="95"></div></div>
                         </div>
-                        <div class="skill-bar-item">
+                        <div class="skill-bar-item skill-interactive" data-skill="typescript" data-skill-label="TypeScript" role="button" tabindex="0">
                             <div class="skill-bar-header"><span class="skill-name">TypeScript</span><span class="skill-context">Smart EVM Frontend</span></div>
                             <div class="bar-track"><div class="bar-fill" data-width="85"></div></div>
                         </div>
-                        <div class="skill-bar-item">
+                        <div class="skill-bar-item skill-interactive" data-skill="sql" data-skill-label="SQL" role="button" tabindex="0">
                             <div class="skill-bar-header"><span class="skill-name">SQL</span><span class="skill-context">19-Table MySQL Schema</span></div>
                             <div class="bar-track"><div class="bar-fill" data-width="85"></div></div>
                         </div>
@@ -582,19 +599,19 @@
                         </div>
                     </div>
                     <div class="skill-extra-tags">
-                        <span class="tag">JavaScript</span>
-                        <span class="tag">MATLAB</span>
+                        <span class="tag skill-interactive" data-skill="javascript" data-skill-label="JavaScript" role="button" tabindex="0">JavaScript</span>
+                        <span class="tag skill-interactive" data-skill="matlab" data-skill-label="MATLAB" role="button" tabindex="0">MATLAB</span>
                     </div>
                 </div>
 
                 <div class="skill-category-card glass-card">
                     <h3 class="skill-cat-title">Web Technologies</h3>
                     <div class="skill-bars">
-                        <div class="skill-bar-item">
+                        <div class="skill-bar-item skill-interactive" data-skill="react" data-skill-label="React" role="button" tabindex="0">
                             <div class="skill-bar-header"><span class="skill-name">React</span><span class="skill-context">3-Portal Smart EVM UI</span></div>
                             <div class="bar-track"><div class="bar-fill" data-width="86"></div></div>
                         </div>
-                        <div class="skill-bar-item">
+                        <div class="skill-bar-item skill-interactive" data-skill="fastapi" data-skill-label="FastAPI" role="button" tabindex="0">
                             <div class="skill-bar-header"><span class="skill-name">FastAPI</span><span class="skill-context">Async REST + JWT Auth</span></div>
                             <div class="bar-track"><div class="bar-fill" data-width="90"></div></div>
                         </div>
@@ -602,55 +619,55 @@
                             <div class="skill-bar-header"><span class="skill-name">Node.js</span><span class="skill-context">Backend Services &amp; Tooling</span></div>
                             <div class="bar-track"><div class="bar-fill" data-width="80"></div></div>
                         </div>
-                        <div class="skill-bar-item">
+                        <div class="skill-bar-item skill-interactive" data-skill="rest-apis" data-skill-label="REST APIs" role="button" tabindex="0">
                             <div class="skill-bar-header"><span class="skill-name">Flask &amp; REST APIs</span><span class="skill-context">Python Web Microservices</span></div>
                             <div class="bar-track"><div class="bar-fill" data-width="84"></div></div>
                         </div>
                     </div>
                     <div class="skill-extra-tags">
-                        <span class="tag">REST APIs</span>
-                        <span class="tag">HTML</span>
-                        <span class="tag">CSS</span>
-                        <span class="tag">JavaScript</span>
+                        <span class="tag skill-interactive" data-skill="rest-apis" data-skill-label="REST APIs" role="button" tabindex="0">REST APIs</span>
+                        <span class="tag skill-interactive" data-skill="html" data-skill-label="HTML" role="button" tabindex="0">HTML</span>
+                        <span class="tag skill-interactive" data-skill="css" data-skill-label="CSS" role="button" tabindex="0">CSS</span>
+                        <span class="tag skill-interactive" data-skill="javascript" data-skill-label="JavaScript" role="button" tabindex="0">JavaScript</span>
                     </div>
                 </div>
 
                 <div class="skill-category-card glass-card">
                     <h3 class="skill-cat-title">AI / ML &amp; Data Libraries</h3>
                     <div class="skill-bars">
-                        <div class="skill-bar-item">
+                        <div class="skill-bar-item skill-interactive" data-skill="pytorch" data-skill-label="PyTorch" role="button" tabindex="0">
                             <div class="skill-bar-header"><span class="skill-name">PyTorch</span><span class="skill-context">Vision &amp; Multimodal Pipelines</span></div>
                             <div class="bar-track"><div class="bar-fill" data-width="86"></div></div>
                         </div>
-                        <div class="skill-bar-item">
+                        <div class="skill-bar-item skill-interactive" data-skill="llms" data-skill-label="LLMs & Multi-Agent" role="button" tabindex="0">
                             <div class="skill-bar-header"><span class="skill-name">LLMs &amp; Multi-Agent</span><span class="skill-context">GraphRAG &bull; Structured Eval</span></div>
                             <div class="bar-track"><div class="bar-fill" data-width="92"></div></div>
                         </div>
-                        <div class="skill-bar-item">
+                        <div class="skill-bar-item skill-interactive" data-skill="scikit-learn" data-skill-label="Scikit-learn" role="button" tabindex="0">
                             <div class="skill-bar-header"><span class="skill-name">Scikit-learn</span><span class="skill-context">Modeling &amp; Evaluation</span></div>
                             <div class="bar-track"><div class="bar-fill" data-width="84"></div></div>
                         </div>
-                        <div class="skill-bar-item">
+                        <div class="skill-bar-item skill-interactive" data-skill="numpy" data-skill-label="NumPy & Pandas" role="button" tabindex="0">
                             <div class="skill-bar-header"><span class="skill-name">NumPy &amp; Pandas</span><span class="skill-context">Embeddings &amp; Data Processing</span></div>
                             <div class="bar-track"><div class="bar-fill" data-width="90"></div></div>
                         </div>
                     </div>
                     <div class="skill-extra-tags">
-                        <span class="tag">Matplotlib</span>
-                        <span class="tag">NetworkX</span>
-                        <span class="tag">OpenCV</span>
-                        <span class="tag">RDKit</span>
+                        <span class="tag skill-interactive" data-skill="matplotlib" data-skill-label="Matplotlib" role="button" tabindex="0">Matplotlib</span>
+                        <span class="tag skill-interactive" data-skill="networkx" data-skill-label="NetworkX" role="button" tabindex="0">NetworkX</span>
+                        <span class="tag skill-interactive" data-skill="opencv" data-skill-label="OpenCV" role="button" tabindex="0">OpenCV</span>
+                        <span class="tag skill-interactive" data-skill="rdkit" data-skill-label="RDKit" role="button" tabindex="0">RDKit</span>
                     </div>
                 </div>
 
                 <div class="skill-category-card glass-card">
                     <h3 class="skill-cat-title">Databases &amp; Developer Tools</h3>
                     <div class="skill-bars">
-                        <div class="skill-bar-item">
+                        <div class="skill-bar-item skill-interactive" data-skill="qdrant" data-skill-label="Qdrant" role="button" tabindex="0">
                             <div class="skill-bar-header"><span class="skill-name">Qdrant</span><span class="skill-context">Tri-Modal Vector Retrieval</span></div>
                             <div class="bar-track"><div class="bar-fill" data-width="88"></div></div>
                         </div>
-                        <div class="skill-bar-item">
+                        <div class="skill-bar-item skill-interactive" data-skill="mysql" data-skill-label="MySQL" role="button" tabindex="0">
                             <div class="skill-bar-header"><span class="skill-name">MySQL</span><span class="skill-context">Relational Schema &amp; ACID</span></div>
                             <div class="bar-track"><div class="bar-fill" data-width="88"></div></div>
                         </div>
@@ -658,15 +675,15 @@
                             <div class="skill-bar-header"><span class="skill-name">MongoDB</span><span class="skill-context">NoSQL Document Storage</span></div>
                             <div class="bar-track"><div class="bar-fill" data-width="78"></div></div>
                         </div>
-                        <div class="skill-bar-item">
+                        <div class="skill-bar-item skill-interactive" data-skill="git" data-skill-label="Git & GitHub" role="button" tabindex="0">
                             <div class="skill-bar-header"><span class="skill-name">Git &amp; GitHub</span><span class="skill-context">Version Control &amp; Pages</span></div>
                             <div class="bar-track"><div class="bar-fill" data-width="90"></div></div>
                         </div>
                     </div>
                     <div class="skill-extra-tags">
-                        <span class="tag">JWT / RBAC</span>
-                        <span class="tag">SHA-256</span>
-                        <span class="tag">DCT / K-SVD / PCA / SVR</span>
+                        <span class="tag skill-interactive" data-skill="jwt" data-skill-label="JWT / RBAC" role="button" tabindex="0">JWT / RBAC</span>
+                        <span class="tag skill-interactive" data-skill="sha-256" data-skill-label="SHA-256" role="button" tabindex="0">SHA-256</span>
+                        <span class="tag skill-interactive" data-skill="dct" data-skill-label="DCT / K-SVD / PCA / SVR" role="button" tabindex="0">DCT / K-SVD / PCA / SVR</span>
                     </div>
                 </div>
             </div>
@@ -787,7 +804,10 @@
                             </div>
                         </div>
                     </div>
-                    <a href="https://leetcode.com/u/yogananda151/" target="_blank" rel="noopener noreferrer" class="btn-primary btn-sm">View Profile</a>
+                    <div class="coding-card-actions">
+                        <a href="https://leetcode.com/u/yogananda151/" target="_blank" rel="noopener noreferrer" class="btn-primary btn-sm">View Profile</a>
+                        <a href="https://github.com/yogananda151/neetcode-submissions" target="_blank" rel="noopener noreferrer" class="btn-ghost btn-sm">NeetCode Solutions</a>
+                    </div>
                 </div>
 
                 <div class="coding-card glass-card">
@@ -806,6 +826,14 @@
                     </div>
                     <a href="https://github.com/yogananda151" target="_blank" rel="noopener noreferrer" class="btn-primary btn-sm">View Profile</a>
                 </div>
+            </div>
+
+            <div class="github-activity-section">
+                <div class="github-activity-header">
+                    <h3 class="tech-pills-title">Recent GitHub Repositories</h3>
+                    <span class="github-sync-badge" id="github-sync-badge">Live &bull; @yogananda151</span>
+                </div>
+                <div id="github-activity-grid" class="github-activity-grid"></div>
             </div>
         </div>
     </section>
@@ -932,16 +960,106 @@
                 <h4 class="modal-section-title">System Architecture Pipeline</h4>
                 <div class="architecture-flow" id="modal-architecture"></div>
             </div>
+            <div class="modal-section" id="modal-demo-section">
+                <h4 class="modal-section-title">Interactive Sandbox Demo</h4>
+                <div class="modal-demo-container" id="modal-demo-container"></div>
+            </div>
             <div class="modal-section">
                 <h4 class="modal-section-title">Key Engineering Highlights</h4>
                 <ul class="modal-highlights" id="modal-highlights"></ul>
             </div>
             <div class="modal-footer">
                 <div class="project-tags" id="modal-tags"></div>
-                <a href="#" target="_blank" rel="noopener noreferrer" class="btn-primary btn-sm" id="modal-repo-btn">View on GitHub</a>
+                <div class="modal-footer-actions">
+                    <button type="button" class="btn-ghost btn-sm" id="modal-share-btn">Copy Share Link</button>
+                    <a href="#" target="_blank" rel="noopener noreferrer" class="btn-primary btn-sm" id="modal-repo-btn">View on GitHub</a>
+                </div>
             </div>
         </div>
     </div>
+
+    <!-- COMMAND PALETTE (CTRL+K) -->
+    <div id="cmd-palette" class="cmd-palette hidden" role="dialog" aria-modal="true" aria-label="Command palette">
+        <div class="modal-backdrop" id="cmd-backdrop"></div>
+        <div class="cmd-dialog glass-card">
+            <div class="cmd-input-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" id="cmd-input" placeholder="Search projects, sections, skills, or actions..." autocomplete="off">
+                <kbd class="cmd-kbd">ESC</kbd>
+            </div>
+            <div class="cmd-results" id="cmd-results"></div>
+            <div class="cmd-footer-hints">
+                <span>&uarr;&darr; Navigate</span>
+                <span>&crarr; Execute</span>
+                <span>Esc Close</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- DEVELOPER TERMINAL MODAL -->
+    <div id="terminal-modal" class="terminal-modal hidden" role="dialog" aria-modal="true" aria-label="Developer Terminal">
+        <div class="modal-backdrop" id="terminal-backdrop"></div>
+        <div class="terminal-window glass-card">
+            <div class="terminal-titlebar">
+                <div class="terminal-dots">
+                    <span class="dot red"></span>
+                    <span class="dot yellow"></span>
+                    <span class="dot green"></span>
+                </div>
+                <span class="terminal-title">yogananda@portfolio:~</span>
+                <button type="button" class="terminal-close-btn" id="terminal-close" aria-label="Close terminal">&times;</button>
+            </div>
+            <div class="terminal-quick-cmds">
+                <button type="button" class="term-chip" data-cmd="whoami">whoami</button>
+                <button type="button" class="term-chip" data-cmd="projects">projects</button>
+                <button type="button" class="term-chip" data-cmd="skills --ai">skills --ai</button>
+                <button type="button" class="term-chip" data-cmd="leetcode">leetcode</button>
+                <button type="button" class="term-chip" data-cmd="resume">resume</button>
+                <button type="button" class="term-chip" data-cmd="help">help</button>
+            </div>
+            <div class="terminal-body" id="terminal-output"></div>
+            <form class="terminal-input-row" id="terminal-form">
+                <span class="terminal-prompt">yogananda@ai:~$</span>
+                <input type="text" id="terminal-input" placeholder="Type a command (try 'help' or 'projects')..." autocomplete="off">
+            </form>
+        </div>
+    </div>
+
+    <!-- PORTFOLIO AI COPILOT WIDGET -->
+    <div class="copilot-root" id="copilot-root">
+        <div class="copilot-panel glass-card hidden" id="copilot-panel" role="dialog" aria-label="Portfolio AI Assistant">
+            <div class="copilot-header">
+                <div class="copilot-title-wrap">
+                    <span class="badge-dot"></span>
+                    <div>
+                        <h4>Portfolio AI Copilot</h4>
+                        <span>Client-side Q&amp;A over resume &amp; repos</span>
+                    </div>
+                </div>
+                <button type="button" class="copilot-close-btn" id="copilot-close" aria-label="Minimize AI Copilot">&times;</button>
+            </div>
+            <div class="copilot-messages" id="copilot-messages"></div>
+            <div class="copilot-suggestions" id="copilot-suggestions">
+                <button type="button" class="copilot-chip" data-query="Explain the 4-agent chemistry pipeline">4-Agent Pipeline</button>
+                <button type="button" class="copilot-chip" data-query="How does Smart EVM verify voters?">Smart EVM</button>
+                <button type="button" class="copilot-chip" data-query="What are his AI skills and CGPA?">Skills &amp; CGPA</button>
+                <button type="button" class="copilot-chip" data-query="Share LeetCode stats and contact links">LeetCode &amp; Contact</button>
+            </div>
+            <form class="copilot-form" id="copilot-form">
+                <input type="text" id="copilot-input" placeholder="Ask about projects, stack, CGPA..." autocomplete="off">
+                <button type="submit" class="btn-primary btn-sm">Ask</button>
+            </form>
+        </div>
+        <button type="button" class="copilot-fab" id="copilot-fab" aria-label="Ask Portfolio AI Copilot">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.4 5.6L20 10l-5.6 2.4L12 18l-2.4-5.6L4 10l5.6-2.4L12 2z"/><path d="M19 17l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1 1-2.5z"/></svg>
+            <span>Ask AI</span>
+        </button>
+    </div>
+
+    <!-- BACK TO TOP -->
+    <button type="button" class="back-to-top hidden" id="back-to-top" aria-label="Back to top" title="Back to Top">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="18 15 12 9 6 15"/></svg>
+    </button>
 
     <!-- FOOTER -->
     <footer class="footer">
@@ -970,6 +1088,11 @@
             <li><a href="#coding" class="mobile-nav-link">Coding</a></li>
             <li><a href="#contact" class="mobile-nav-link">Contact</a></li>
         </ul>
+        <div class="mobile-utility-row">
+            <button type="button" class="btn-ghost btn-sm" id="mobile-cmd-btn">&#8984;K Search</button>
+            <button type="button" class="btn-ghost btn-sm" id="mobile-terminal-btn">&gt;_ Terminal</button>
+            <button type="button" class="btn-ghost btn-sm" id="mobile-theme-btn">Switch Theme</button>
+        </div>
     </div>
 </body>
 </html>

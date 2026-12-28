@@ -21,12 +21,13 @@
   - Custom cursor glow and trailing particles.
 
 - **Interactive Showcase**:
-  - **Projects Section**: Interactive glassmorphism project cards with **Resume Projects (3)** / **All Featured Work (6)** filtering, architecture pipeline deep-dive modals, and direct GitHub repository links (**Multi-Agent Chemistry Question Generation System**, **Smart EVM**, **Spectral Imputation**, plus **EvalScribe**, **Placement Hub**, and **Adaptive Grass Cutting Robot**).
-  - **Skills & Tech Stack**: Categorized skill cards paired with real project-proof context covering Python, TypeScript, Java, SQL, React, Node.js, FastAPI, Flask, REST APIs, PyTorch, Scikit-learn, NumPy, Pandas, Matplotlib, LLMs, MySQL, MongoDB, Qdrant, Git, and GitHub.
-  - **Interest Areas**: Custom animated SVG vector badges with micro-interactions and tailored glowing states.
-  - **LeetCode & GitHub Integrations**: Updated stats (`270+` DSA problems solved, `1,698` contest rating, auto-refreshing GitHub public repository count with `15+` fallback) and direct profile links.
-  - **Education Timeline**: Vertical timeline detailing academic milestones at Amrita Vishwa Vidyapeetham (`2024 – 2028`, CGPA `7.00/10` through Semester V) and Narayana Junior College (`2022 – 2024`, `83.8%`).
-  - **Contact & Resume**: Direct `Yoga_resume.pdf` view/download buttons, prefilled email compose form, one-click Copy Message & Copy Email fallbacks, phone, LinkedIn, LeetCode, and location details.
+  - **Portfolio AI Copilot**: Floating client-side Q&A assistant answering questions over projects, skills, education, LeetCode stats, and contact links with one-click navigation chips.
+  - **Projects & Interactive Sandbox Modals**: Filterable cards (**Resume Projects (3)** / **All Featured Work (6)**), clickable skill-to-project cross-filtering, shareable deep-links (`#project=<id>`), and architecture modals featuring live interactive sandboxes (4-agent pipeline simulator + MCQ check, Smart EVM 3-step biometric/VVPAT flow, Spectral Imputation HTML5 Canvas reconstruction curve, EvalScribe CER ablation, Placement Hub search, and Robotics PWM sliders).
+  - **Command Palette (`Ctrl+K`) & Developer Terminal (`>_`)**: Spotlight search across sections, projects, and actions plus an interactive CLI (`whoami`, `projects`, `open <name>`, `skills`, `leetcode`, `resume`, `theme`).
+  - **Skills & Tech Stack**: Clickable categorized skill cards with project-proof context that jump to and highlight matching projects.
+  - **Interest Areas**: Custom animated SVG vector badges with micro-interactions and glowing states.
+  - **LeetCode & GitHub Live Activity**: Updated stats (`270+` DSA problems solved, `1,698` contest rating, NeetCode link, auto-refreshing GitHub public repository count & recent repos strip with verified fallbacks).
+  - **UX & Theme Controls**: Neon theme preset switcher (`Neon Purple`, `Cyber Cyan`, `Emerald AI`, `Clean Focus`), top scroll progress bar, Back-to-Top button, `Yoga_resume.pdf` links, and prefilled email + Copy Message/Email fallbacks (with optional `WEB3FORMS_ACCESS_KEY` support).
 
 ---
 
