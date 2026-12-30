@@ -501,32 +501,47 @@ function formatCounterValue(val, format) {
     return format === 'comma' ? val.toLocaleString('en-US') : String(val);
 }
 
-function animateCounters() {
-    const counters = document.querySelectorAll('[data-target]');
-    counters.forEach(counter => {
-        const target = parseInt(counter.getAttribute('data-target'), 10);
-        const suffix = counter.getAttribute('data-suffix') || '';
-        const format = counter.getAttribute('data-format') || '';
+function animateSingleCounter(counter, startFromZero = true) {
+    if (!counter) return;
+    if (counter._animTimer) {
+        clearInterval(counter._animTimer);
+        counter._animTimer = null;
+    }
 
-        if (REDUCED_MOTION) {
+    const target = parseInt(counter.getAttribute('data-target'), 10);
+    const suffix = counter.getAttribute('data-suffix') || '';
+    const format = counter.getAttribute('data-format') || '';
+    if (!Number.isFinite(target)) return;
+
+    if (REDUCED_MOTION) {
+        counter.textContent = formatCounterValue(target, format) + suffix;
+        return;
+    }
+
+    const duration = 1200;
+    const currentParsed = parseInt(String(counter.textContent).replace(/,/g, ''), 10);
+    let current = startFromZero || !Number.isFinite(currentParsed) ? 0 : currentParsed;
+    const step = (target - current) / (duration / 16);
+    if (step === 0) {
+        counter.textContent = formatCounterValue(target, format) + suffix;
+        return;
+    }
+
+    counter._animTimer = setInterval(() => {
+        current += step;
+        const done = step > 0 ? current >= target : current <= target;
+        if (done) {
             counter.textContent = formatCounterValue(target, format) + suffix;
-            return;
+            clearInterval(counter._animTimer);
+            counter._animTimer = null;
+        } else {
+            counter.textContent = formatCounterValue(Math.round(current), format);
         }
+    }, 16);
+}
 
-        const duration = 1400;
-        const step = target / (duration / 16);
-        let current = 0;
-
-        const timer = setInterval(() => {
-            current += step;
-            if (current >= target) {
-                counter.textContent = formatCounterValue(target, format) + suffix;
-                clearInterval(timer);
-            } else {
-                counter.textContent = formatCounterValue(Math.floor(current), format);
-            }
-        }, 16);
-    });
+function animateCounters() {
+    document.querySelectorAll('[data-target]').forEach(counter => animateSingleCounter(counter, true));
 }
 
 // ==========================================
@@ -1313,6 +1328,77 @@ function renderGitHubActivity(repos, isLive) {
     }
 }
 
+let liveLeetCodeStats = {
+    username: 'yogananda151',
+    totalSolved: 295,
+    easySolved: 145,
+    mediumSolved: 117,
+    hardSolved: 33,
+    contestRating: 1749,
+    topPercentage: 11.02,
+    updatedAt: ''
+};
+
+function applyLeetCodeStats(stats) {
+    if (!stats || typeof stats.totalSolved !== 'number' || stats.totalSolved <= 0) return;
+    liveLeetCodeStats = { ...liveLeetCodeStats, ...stats };
+
+    const heroSolved = document.getElementById('hero-lc-solved');
+    if (heroSolved) {
+        const prev = Number(heroSolved.getAttribute('data-target'));
+        heroSolved.setAttribute('data-target', String(stats.totalSolved));
+        if (prev !== stats.totalSolved) animateSingleCounter(heroSolved, false);
+    }
+
+    const heroRating = document.getElementById('hero-lc-rating');
+    if (heroRating && typeof stats.contestRating === 'number') {
+        const prev = Number(heroRating.getAttribute('data-target'));
+        heroRating.setAttribute('data-target', String(stats.contestRating));
+        if (prev !== stats.contestRating) animateSingleCounter(heroRating, false);
+    }
+
+    const codingSolved = document.getElementById('coding-lc-solved');
+    if (codingSolved) codingSolved.textContent = String(stats.totalSolved);
+
+    const codingRating = document.getElementById('coding-lc-rating');
+    if (codingRating && typeof stats.contestRating === 'number') {
+        codingRating.textContent = stats.contestRating.toLocaleString('en-US');
+    }
+
+    const easyEl = document.getElementById('lc-easy-count');
+    const medEl = document.getElementById('lc-medium-count');
+    const hardEl = document.getElementById('lc-hard-count');
+    if (easyEl && typeof stats.easySolved === 'number') easyEl.textContent = String(stats.easySolved);
+    if (medEl && typeof stats.mediumSolved === 'number') medEl.textContent = String(stats.mediumSolved);
+    if (hardEl && typeof stats.hardSolved === 'number') hardEl.textContent = String(stats.hardSolved);
+
+    const syncMeta = document.getElementById('lc-sync-meta');
+    if (syncMeta) {
+        const parts = ['Auto-synced'];
+        if (typeof stats.topPercentage === 'number') parts.push(`Top ${stats.topPercentage}% Contest`);
+        if (stats.updatedAt) parts.push(`Updated ${String(stats.updatedAt).slice(0, 10)}`);
+        syncMeta.textContent = parts.join(' • ');
+    }
+
+    const contactSummary = document.getElementById('contact-lc-summary');
+    if (contactSummary) {
+        const rStr = typeof stats.contestRating === 'number'
+            ? `${stats.contestRating.toLocaleString('en-US')} Rating`
+            : 'Contest Active';
+        contactSummary.textContent = `${stats.username || 'yogananda151'} (${stats.totalSolved} Solved • ${rStr})`;
+    }
+}
+
+function refreshLeetCodeStats() {
+    if (typeof fetch === 'undefined') return;
+    fetch('./leetcode-stats.json', { cache: 'no-store' })
+        .then(res => (res.ok ? res.json() : null))
+        .then(data => {
+            if (data) applyLeetCodeStats(data);
+        })
+        .catch(() => {});
+}
+
 function refreshGitHubStats() {
     renderGitHubActivity(FALLBACK_REPOS, false);
     if (typeof fetch === 'undefined') return;
@@ -1363,7 +1449,7 @@ function initCommandPalette() {
         { title: 'Go to Featured Projects', type: 'Section', keys: 'projects portfolio', run: () => document.getElementById('projects').scrollIntoView({ behavior: 'smooth' }) },
         { title: 'Go to Education Timeline', type: 'Section', keys: 'education cgpa 7.00 amrita', run: () => document.getElementById('education').scrollIntoView({ behavior: 'smooth' }) },
         { title: 'Go to Tech Stack & Skills', type: 'Section', keys: 'skills python typescript pytorch', run: () => document.getElementById('skills').scrollIntoView({ behavior: 'smooth' }) },
-        { title: 'Go to Coding Profiles & GitHub', type: 'Section', keys: 'coding leetcode github 270 1698', run: () => document.getElementById('coding').scrollIntoView({ behavior: 'smooth' }) },
+        { title: 'Go to Coding Profiles & GitHub', type: 'Section', keys: 'coding leetcode github dsa rating', run: () => document.getElementById('coding').scrollIntoView({ behavior: 'smooth' }) },
         { title: 'Go to Contact Section', type: 'Section', keys: 'contact email phone hire', run: () => document.getElementById('contact').scrollIntoView({ behavior: 'smooth' }) },
         { title: 'Open Resume (Yoga_resume.pdf)', type: 'Document', keys: 'resume cv pdf download', run: () => window.open('Yoga_resume.pdf', '_blank', 'noopener,noreferrer') },
         { title: 'Open Developer Terminal (>_)', type: 'Tool', keys: 'terminal cli shell', run: () => openTerminal() },
@@ -1561,7 +1647,15 @@ function initTerminal() {
                 );
             }
         } else if (base === 'leetcode') {
-            printLine('LeetCode (@yogananda151): 270+ DSA Problems Solved | Contest Rating: 1,698', 'ok');
+            const ratingStr = liveLeetCodeStats.contestRating
+                ? liveLeetCodeStats.contestRating.toLocaleString('en-US')
+                : '1,749';
+            printLine(
+                `LeetCode (@${liveLeetCodeStats.username}): ${liveLeetCodeStats.totalSolved} DSA Problems Solved ` +
+                `(Easy ${liveLeetCodeStats.easySolved} / Med ${liveLeetCodeStats.mediumSolved} / Hard ${liveLeetCodeStats.hardSolved}) | ` +
+                `Contest Rating: ${ratingStr}`,
+                'ok'
+            );
         } else if (base === 'github') {
             printLine('GitHub: https://github.com/yogananda151 (15+ Public Repos: EvalScribe, Multi-agent-system, SEVM_OnlineVotingSystem, Spectral_Imputation, RepoForPlacements)');
         } else if (base === 'resume') {
@@ -1845,19 +1939,24 @@ function initCopilot() {
             id: 'hire_strengths',
             exact: ['hire', 'strengths', 'internship', 'intern'],
             keywords: ['hire', 'why', 'strength', 'strengths', 'role', 'roles', 'intern', 'internship', 'job', 'opportunity', 'experience', 'fit', 'good'],
-            respond: () => ({
-                title: 'Why Hire Yogananda for AI / SWE Roles?',
-                text: 'He bridges strong CS fundamentals with end-to-end shipped AI & full-stack engineering:',
-                bullets: [
-                    'Applied GenAI & Multi-Agent Depth: Built Knowledge Graph + Qdrant RAG systems (200 chemistry MCQs) and TrOCR + NLI pipelines (EvalScribe).',
-                    'Full-Stack Execution: Delivered a 3-portal React + TypeScript + FastAPI + 19-table MySQL platform with OpenCV facial biometrics.',
-                    'Algorithmic Rigor: Solved 270+ DSA problems on LeetCode with a 1,698 Contest Rating and maintains a 7.00 CGPA (Sem V).'
-                ],
-                actions: [
-                    { label: 'Open Resume PDF', run: () => window.open('Yoga_resume.pdf', '_blank', 'noopener,noreferrer') },
-                    { label: 'Contact / Hire', run: () => document.getElementById('contact').scrollIntoView({ behavior: 'smooth' }) }
-                ]
-            })
+            respond: () => {
+                const ratingStr = liveLeetCodeStats.contestRating
+                    ? liveLeetCodeStats.contestRating.toLocaleString('en-US')
+                    : '1,749';
+                return {
+                    title: 'Why Hire Yogananda for AI / SWE Roles?',
+                    text: 'He bridges strong CS fundamentals with end-to-end shipped AI & full-stack engineering:',
+                    bullets: [
+                        'Applied GenAI & Multi-Agent Depth: Built Knowledge Graph + Qdrant RAG systems (200 chemistry MCQs) and TrOCR + NLI pipelines (EvalScribe).',
+                        'Full-Stack Execution: Delivered a 3-portal React + TypeScript + FastAPI + 19-table MySQL platform with OpenCV facial biometrics.',
+                        `Algorithmic Rigor: Solved ${liveLeetCodeStats.totalSolved} DSA problems on LeetCode with a ${ratingStr} Contest Rating and maintains a 7.00 CGPA (Sem V).`
+                    ],
+                    actions: [
+                        { label: 'Open Resume PDF', run: () => window.open('Yoga_resume.pdf', '_blank', 'noopener,noreferrer') },
+                        { label: 'Contact / Hire', run: () => document.getElementById('contact').scrollIntoView({ behavior: 'smooth' }) }
+                    ]
+                };
+            }
         },
         {
             id: 'education',
@@ -1899,18 +1998,23 @@ function initCopilot() {
             id: 'coding',
             exact: ['leetcode', 'dsa', 'github', 'neetcode'],
             keywords: ['leetcode', 'dsa', 'rating', 'contest', 'neetcode', 'coding', 'competitive', 'problems', 'solved', 'github', 'repo', 'repos', 'repositories'],
-            respond: () => ({
-                title: 'Coding Profiles & Problem Solving',
-                text: 'Active competitive programmer and open-source builder (@yogananda151):',
-                bullets: [
-                    'LeetCode: 270+ DSA Problems Solved • Contest Rating: 1,698',
-                    'GitHub: 15+ Public Repositories including EvalScribe, Multi-agent-system, SEVM_OnlineVotingSystem, and neetcode-submissions.'
-                ],
-                actions: [
-                    { label: 'View Coding Section', run: () => document.getElementById('coding').scrollIntoView({ behavior: 'smooth' }) },
-                    { label: 'LeetCode Profile', run: () => window.open('https://leetcode.com/u/yogananda151/', '_blank', 'noopener,noreferrer') }
-                ]
-            })
+            respond: () => {
+                const ratingStr = liveLeetCodeStats.contestRating
+                    ? liveLeetCodeStats.contestRating.toLocaleString('en-US')
+                    : '1,749';
+                return {
+                    title: 'Coding Profiles & Problem Solving',
+                    text: `Active competitive programmer and open-source builder (@${liveLeetCodeStats.username}):`,
+                    bullets: [
+                        `LeetCode: ${liveLeetCodeStats.totalSolved} DSA Problems Solved (Easy ${liveLeetCodeStats.easySolved} / Med ${liveLeetCodeStats.mediumSolved} / Hard ${liveLeetCodeStats.hardSolved}) • Contest Rating: ${ratingStr}`,
+                        'GitHub: 15+ Public Repositories including EvalScribe, Multi-agent-system, SEVM_OnlineVotingSystem, and neetcode-submissions.'
+                    ],
+                    actions: [
+                        { label: 'View Coding Section', run: () => document.getElementById('coding').scrollIntoView({ behavior: 'smooth' }) },
+                        { label: 'LeetCode Profile', run: () => window.open('https://leetcode.com/u/yogananda151/', '_blank', 'noopener,noreferrer') }
+                    ]
+                };
+            }
         },
         {
             id: 'contact_resume',
@@ -2197,6 +2301,7 @@ window.addEventListener('DOMContentLoaded', () => {
     initTerminal();
     initCopilot();
     animateCounters();
+    refreshLeetCodeStats();
     refreshGitHubStats();
     handleProjectDeepLink();
     window.addEventListener('hashchange', handleProjectDeepLink);

@@ -26,7 +26,7 @@
   - **Command Palette (`Ctrl+K`) & Developer Terminal (`>_`)**: Spotlight search across sections, projects, and actions plus an interactive CLI (`whoami`, `projects`, `open <name>`, `skills`, `leetcode`, `resume`, `theme`).
   - **Skills & Tech Stack**: Clickable categorized skill cards with project-proof context that jump to and highlight matching projects.
   - **Interest Areas**: Custom animated SVG vector badges with micro-interactions and glowing states.
-  - **LeetCode & GitHub Live Activity**: Updated stats (`270+` DSA problems solved, `1,698` contest rating, NeetCode link, auto-refreshing GitHub public repository count & recent repos strip with verified fallbacks).
+  - **LeetCode & GitHub Live Activity**: Auto-synced LeetCode stats via GitHub Actions (`leetcode-stats.json` — solved count, Easy/Medium/Hard breakdown, contest rating) + NeetCode link and auto-refreshing GitHub public repository count & recent repos strip.
   - **UX & Theme Controls**: 8 neon theme presets (`Neon Purple`, `Cyber Cyan`, `Emerald AI`, `Solar Amber`, `Crimson Rose`, `Arctic Ice`, `Aurora Teal`, `Clean Focus`), top scroll progress bar, Back-to-Top button, `Yoga_resume.pdf` links, and prefilled email + Copy Message/Email fallbacks (with optional `WEB3FORMS_ACCESS_KEY` support).
 
 ---
@@ -45,13 +45,24 @@
 
 ```
 Yoga_Portfolio/
-├── index.html        # Main HTML structure with semantic sections and SVG vector designs
-├── style.css         # Complete styling, animations, responsive design system
-├── script.js         # 3D animations, particles, interactions
-├── profile.jpg       # Profile photograph
-├── Yoga_resume.pdf   # Downloadable curriculum vitae / resume
-└── README.md         # Project documentation
+├── .github/workflows/
+│   └── update-leetcode.yml   # Scheduled GitHub Action (every 6h + manual dispatch)
+├── scripts/
+│   └── update-leetcode.mjs   # Zero-dependency public LeetCode GraphQL sync script
+├── leetcode-stats.json       # Auto-synced LeetCode stats served statically
+├── index.html                # Main HTML structure with semantic sections and SVG vector designs
+├── style.css                 # Complete styling, animations, responsive design system
+├── script.js                 # 3D animations, particles, interactive sandboxes, live stats
+├── profile.jpg               # Profile photograph
+├── Yoga_resume.pdf           # Downloadable curriculum vitae / resume
+└── README.md                 # Project documentation
 ```
+
+---
+
+## Auto-Updating LeetCode Stats
+
+The workflow at `.github/workflows/update-leetcode.yml` automatically runs `node scripts/update-leetcode.mjs` every 6 hours (or manually via **GitHub Actions → Update LeetCode Stats → Run workflow**). It fetches public stats for `yogananda151` with no login credentials required and updates `leetcode-stats.json` only when numbers change.
 
 ---
 

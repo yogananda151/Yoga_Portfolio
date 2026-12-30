@@ -140,12 +140,12 @@
 
             <div class="hero-stats">
                 <div class="stat-item">
-                    <span class="stat-number gradient-text" data-target="270" data-suffix="+">0</span>
+                    <span class="stat-number gradient-text" id="hero-lc-solved" data-target="295">0</span>
                     <span class="stat-label">LeetCode Problems</span>
                 </div>
                 <div class="stat-divider"></div>
                 <div class="stat-item">
-                    <span class="stat-number gradient-text" data-target="1698" data-format="comma">0</span>
+                    <span class="stat-number gradient-text" id="hero-lc-rating" data-target="1749" data-format="comma">0</span>
                     <span class="stat-label">Contest Rating</span>
                 </div>
                 <div class="stat-divider"></div>
@@ -807,14 +807,20 @@
                         <p class="coding-handle">@yogananda151</p>
                         <div class="coding-stats-row">
                             <div class="coding-stat">
-                                <span class="big-number gradient-text">270+</span>
+                                <span class="big-number gradient-text" id="coding-lc-solved">295</span>
                                 <span class="coding-stat-label">DSA Problems Solved</span>
                             </div>
                             <div class="coding-stat">
-                                <span class="big-number gradient-text">1,698</span>
+                                <span class="big-number gradient-text" id="coding-lc-rating">1,749</span>
                                 <span class="coding-stat-label">Contest Rating</span>
                             </div>
                         </div>
+                        <div class="lc-breakdown" id="coding-lc-breakdown">
+                            <span class="lc-diff lc-easy">Easy <strong id="lc-easy-count">145</strong></span>
+                            <span class="lc-diff lc-medium">Med <strong id="lc-medium-count">117</strong></span>
+                            <span class="lc-diff lc-hard">Hard <strong id="lc-hard-count">33</strong></span>
+                        </div>
+                        <p class="lc-sync-meta" id="lc-sync-meta">Auto-synced via GitHub Actions &bull; Top 11.02%</p>
                     </div>
                     <div class="coding-card-actions">
                         <a href="https://leetcode.com/u/yogananda151/" target="_blank" rel="noopener noreferrer" class="btn-primary btn-sm">View Profile</a>
@@ -937,7 +943,7 @@
                                 </div>
                                 <div>
                                     <span class="detail-label">LeetCode</span>
-                                    <span class="detail-value">yogananda151 (270+ Solved &bull; 1,698 Rating)</span>
+                                    <span class="detail-value" id="contact-lc-summary">yogananda151 (295 Solved &bull; 1,749 Rating)</span>
                                 </div>
                             </a>
                             <div class="contact-detail-item">
