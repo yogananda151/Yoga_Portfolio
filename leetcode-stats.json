@@ -1,15 +1,20 @@
 {
   "username": "yogananda151",
-  "totalSolved": 295,
-  "easySolved": 145,
+  "totalSolved": 296,
+  "easySolved": 146,
   "mediumSolved": 117,
   "hardSolved": 33,
   "contestRating": 1749,
   "attendedContests": 4,
   "topPercentage": 11.02,
   "globalRanking": 97102,
-  "profileRanking": 549567,
+  "profileRanking": 547276,
   "recentSubmissions": [
+    {
+      "title": "Kth Distinct String in an Array",
+      "titleSlug": "kth-distinct-string-in-an-array",
+      "timestamp": 1798634309
+    },
     {
       "title": "Maximum Profit from Valid Topological Order in DAG",
       "titleSlug": "maximum-profit-from-valid-topological-order-in-dag",
@@ -29,12 +34,7 @@
       "title": "Permutation Difference Between Two Strings II",
       "titleSlug": "permutation-difference-between-two-strings-ii",
       "timestamp": 1798339663
-    },
-    {
-      "title": "Maximum Reachable Level",
-      "titleSlug": "maximum-reachable-level",
-      "timestamp": 1798339539
     }
   ],
-  "updatedAt": "2026-12-30T07:18:03.911Z"
+  "updatedAt": "2026-12-30T18:56:31.524Z"
 }
