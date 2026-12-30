@@ -26,7 +26,7 @@
   - **Command Palette (`Ctrl+K`) & Developer Terminal (`>_`)**: Spotlight search across sections, projects, and actions plus an interactive CLI (`whoami`, `projects`, `open <name>`, `skills`, `leetcode`, `resume`, `theme`).
   - **Skills & Tech Stack**: Clickable categorized skill cards with project-proof context that jump to and highlight matching projects.
   - **Interest Areas**: Custom animated SVG vector badges with micro-interactions and glowing states.
-  - **LeetCode & GitHub Live Activity**: Auto-synced LeetCode stats via GitHub Actions (`leetcode-stats.json` — solved count, Easy/Medium/Hard breakdown, contest rating) + NeetCode link and auto-refreshing GitHub public repository count & recent repos strip.
+  - **LeetCode & GitHub Live Activity**: Auto-synced LeetCode stats via GitHub Actions (`leetcode-stats.json` — solved count, Easy/Medium/Hard breakdown, contest rating) + LeetCode Solutions repo link and auto-refreshing GitHub public repository count & recent repos strip.
   - **UX & Theme Controls**: 8 neon theme presets (`Neon Purple`, `Cyber Cyan`, `Emerald AI`, `Solar Amber`, `Crimson Rose`, `Arctic Ice`, `Aurora Teal`, `Clean Focus`), top scroll progress bar, Back-to-Top button, `Yoga_resume.pdf` links, and prefilled email + Copy Message/Email fallbacks (with optional `WEB3FORMS_ACCESS_KEY` support).
 
 ---

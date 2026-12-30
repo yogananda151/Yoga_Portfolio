@@ -1286,7 +1286,7 @@ const FALLBACK_REPOS = [
     {
         name: 'neetcode-submissions',
         language: 'Python',
-        description: 'NeetCode.io & algorithmic problem-solving submissions in Python.',
+        description: 'LeetCode & algorithmic problem-solving submissions in Python.',
         html_url: 'https://github.com/yogananda151/neetcode-submissions',
         pushed_at: '2026-10-13'
     },
