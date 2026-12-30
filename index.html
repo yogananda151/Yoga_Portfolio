@@ -837,10 +837,15 @@
                         <p class="coding-handle">@yogananda151</p>
                         <div class="coding-stats-row">
                             <div class="coding-stat">
-                                <span class="big-number gradient-text" id="github-repo-count">15+</span>
+                                <span class="big-number gradient-text" id="github-repo-count">17</span>
                                 <span class="coding-stat-label">Public Repositories</span>
                             </div>
                         </div>
+                        <div class="lc-breakdown" id="coding-gh-breakdown">
+                            <span class="gh-stat-pill">Stars <strong id="github-stars-count">3</strong></span>
+                            <span class="gh-stat-pill">Followers <strong id="github-followers-count">10</strong></span>
+                        </div>
+                        <p class="lc-sync-meta" id="gh-sync-meta">Auto-synced via GitHub Actions</p>
                     </div>
                     <a href="https://github.com/yogananda151" target="_blank" rel="noopener noreferrer" class="btn-primary btn-sm">View Profile</a>
                 </div>
@@ -849,9 +854,26 @@
             <div class="github-activity-section">
                 <div class="github-activity-header">
                     <h3 class="tech-pills-title">Recent GitHub Repositories</h3>
-                    <span class="github-sync-badge" id="github-sync-badge">Live &bull; @yogananda151</span>
+                    <span class="github-sync-badge" id="github-sync-badge">Auto-synced &bull; @yogananda151</span>
                 </div>
                 <div id="github-activity-grid" class="github-activity-grid"></div>
+
+                <div class="live-activity-feeds">
+                    <div class="activity-panel glass-card">
+                        <div class="activity-panel-header">
+                            <h3 class="activity-panel-title">Recent LeetCode Accepted</h3>
+                            <span class="activity-panel-tag">Latest 5</span>
+                        </div>
+                        <ul id="lc-recent-list" class="activity-list"></ul>
+                    </div>
+                    <div class="activity-panel glass-card">
+                        <div class="activity-panel-header">
+                            <h3 class="activity-panel-title">Recent GitHub Activity</h3>
+                            <span class="activity-panel-tag">Public Events</span>
+                        </div>
+                        <ul id="gh-recent-list" class="activity-list"></ul>
+                    </div>
+                </div>
             </div>
         </div>
     </section>

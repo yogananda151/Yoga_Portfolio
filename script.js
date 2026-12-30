@@ -1299,20 +1299,49 @@ const FALLBACK_REPOS = [
     }
 ];
 
-function renderGitHubActivity(repos, isLive) {
+function formatShortDate(val) {
+    if (val === null || val === undefined || val === '') return 'Recent';
+    const num = Number(val);
+    const d = Number.isFinite(num) && num > 1000000000
+        ? new Date(num < 1e12 ? num * 1000 : num)
+        : new Date(val);
+    if (Number.isNaN(d.getTime())) return String(val).slice(0, 10) || 'Recent';
+    return d.toISOString().slice(0, 10);
+}
+
+function safeHttpUrl(url, fallback) {
+    return /^https?:\/\//i.test(String(url || '')) ? String(url) : fallback;
+}
+
+function getActivityBadge(type) {
+    const t = String(type || '').toLowerCase();
+    if (t.includes('push')) return { label: 'Push', cls: 'activity-badge-push' };
+    if (t.includes('pull')) return { label: 'PR', cls: 'activity-badge-pr' };
+    if (t.includes('create')) return { label: 'Create', cls: 'activity-badge-create' };
+    if (t.includes('issue')) return { label: 'Issue', cls: '' };
+    if (t.includes('fork')) return { label: 'Fork', cls: '' };
+    return { label: 'Activity', cls: 'activity-badge-push' };
+}
+
+function renderGitHubActivity(repos, syncLabel) {
     const grid = document.getElementById('github-activity-grid');
     const badge = document.getElementById('github-sync-badge');
     if (!grid) return;
 
     grid.innerHTML = repos.slice(0, 6).map(r => {
-        const dateStr = r.pushed_at ? String(r.pushed_at).slice(0, 10) : 'Recent';
+        const dateStr = formatShortDate(r.pushed_at);
         const desc = r.description || 'Engineering project repository on GitHub.';
         const lang = r.language || 'Code';
+        const stars = Number(r.stars ?? r.stargazers_count ?? 0);
+        const url = safeHttpUrl(r.html_url, 'https://github.com/yogananda151');
         return `
-            <a href="${escapeHtml(r.html_url)}" target="_blank" rel="noopener noreferrer" class="gh-repo-card glass-card">
+            <a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" class="gh-repo-card glass-card">
                 <div class="gh-repo-top">
                     <span class="gh-repo-name">${escapeHtml(r.name)}</span>
-                    <span class="gh-repo-lang">${escapeHtml(lang)}</span>
+                    <div class="gh-repo-badges">
+                        ${stars > 0 ? `<span class="gh-repo-stars">&#9733; ${stars}</span>` : ''}
+                        <span class="gh-repo-lang">${escapeHtml(lang)}</span>
+                    </div>
                 </div>
                 <p class="gh-repo-desc">${escapeHtml(desc)}</p>
                 <div class="gh-repo-meta">
@@ -1324,7 +1353,11 @@ function renderGitHubActivity(repos, isLive) {
     }).join('');
 
     if (badge) {
-        badge.textContent = isLive ? 'Live API • @yogananda151' : 'Synced Snapshot • @yogananda151';
+        if (typeof syncLabel === 'string') {
+            badge.textContent = syncLabel;
+        } else {
+            badge.textContent = syncLabel ? 'Auto-synced • @yogananda151' : 'Synced Snapshot • @yogananda151';
+        }
     }
 }
 
@@ -1336,8 +1369,95 @@ let liveLeetCodeStats = {
     hardSolved: 33,
     contestRating: 1749,
     topPercentage: 11.02,
+    recentSubmissions: [
+        { title: 'Maximum Profit from Valid Topological Order in DAG', titleSlug: 'maximum-profit-from-valid-topological-order-in-dag', timestamp: 1798543712 },
+        { title: 'Minimum Lights to Illuminate a Road', titleSlug: 'minimum-lights-to-illuminate-a-road', timestamp: 1798478282 },
+        { title: 'Traffic Signal Color', titleSlug: 'traffic-signal-color', timestamp: 1798341408 },
+        { title: 'Permutation Difference Between Two Strings II', titleSlug: 'permutation-difference-between-two-strings-ii', timestamp: 1798339663 },
+        { title: 'Maximum Reachable Level', titleSlug: 'maximum-reachable-level', timestamp: 1798339539 }
+    ],
     updatedAt: ''
 };
+
+let liveGitHubStats = {
+    username: 'yogananda151',
+    publicRepos: 17,
+    followers: 10,
+    totalStars: 3,
+    repos: FALLBACK_REPOS,
+    recentActivity: FALLBACK_REPOS.slice(0, 5).map(r => ({
+        type: 'PushEvent',
+        title: `Updated ${r.name}`,
+        repo: `yogananda151/${r.name}`,
+        url: r.html_url,
+        createdAt: r.pushed_at
+    })),
+    updatedAt: ''
+};
+
+function renderLeetCodeRecent(submissions) {
+    const listEl = document.getElementById('lc-recent-list');
+    if (!listEl) return;
+
+    const items = Array.isArray(submissions) ? submissions.slice(0, 5) : [];
+    if (!items.length) {
+        listEl.innerHTML = '<li class="activity-empty">No recent accepted submissions synced yet.</li>';
+        return;
+    }
+
+    listEl.innerHTML = items.map(s => {
+        const slug = String(s.titleSlug || '');
+        const href = slug
+            ? `https://leetcode.com/problems/${encodeURIComponent(slug)}/`
+            : 'https://leetcode.com/u/yogananda151/';
+        const dateStr = formatShortDate(s.timestamp);
+        return `
+            <li class="activity-item">
+                <a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" class="activity-item-link">
+                    <div class="activity-main">
+                        <span class="activity-badge">Accepted</span>
+                        <div class="activity-text">
+                            <span class="activity-title">${escapeHtml(s.title || 'LeetCode Problem')}</span>
+                            <span class="activity-sub">${escapeHtml(slug || 'leetcode.com')}</span>
+                        </div>
+                    </div>
+                    <span class="activity-date">${escapeHtml(dateStr)}</span>
+                </a>
+            </li>
+        `;
+    }).join('');
+}
+
+function renderGitHubRecentActivity(events) {
+    const listEl = document.getElementById('gh-recent-list');
+    if (!listEl) return;
+
+    const items = Array.isArray(events) ? events.slice(0, 5) : [];
+    if (!items.length) {
+        listEl.innerHTML = '<li class="activity-empty">No recent public GitHub activity synced yet.</li>';
+        return;
+    }
+
+    listEl.innerHTML = items.map(ev => {
+        const badge = getActivityBadge(ev.type);
+        const href = safeHttpUrl(ev.url, 'https://github.com/yogananda151');
+        const dateStr = formatShortDate(ev.createdAt);
+        return `
+            <li class="activity-item">
+                <a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" class="activity-item-link">
+                    <div class="activity-main">
+                        <span class="activity-badge ${badge.cls}">${escapeHtml(badge.label)}</span>
+                        <div class="activity-text">
+                            <span class="activity-title">${escapeHtml(ev.title || 'Repository update')}</span>
+                            <span class="activity-sub">${escapeHtml(ev.repo || 'yogananda151')}</span>
+                        </div>
+                    </div>
+                    <span class="activity-date">${escapeHtml(dateStr)}</span>
+                </a>
+            </li>
+        `;
+    }).join('');
+}
 
 function applyLeetCodeStats(stats) {
     if (!stats || typeof stats.totalSolved !== 'number' || stats.totalSolved <= 0) return;
@@ -1387,9 +1507,49 @@ function applyLeetCodeStats(stats) {
             : 'Contest Active';
         contactSummary.textContent = `${stats.username || 'yogananda151'} (${stats.totalSolved} Solved • ${rStr})`;
     }
+
+    if (Array.isArray(stats.recentSubmissions)) {
+        renderLeetCodeRecent(stats.recentSubmissions);
+    }
+}
+
+function applyGitHubStats(stats) {
+    if (!stats || typeof stats.publicRepos !== 'number') return;
+    liveGitHubStats = { ...liveGitHubStats, ...stats };
+
+    const repoCountEl = document.getElementById('github-repo-count');
+    if (repoCountEl && stats.publicRepos > 0) {
+        repoCountEl.textContent = String(stats.publicRepos);
+    }
+
+    const starsEl = document.getElementById('github-stars-count');
+    if (starsEl && typeof stats.totalStars === 'number') {
+        starsEl.textContent = String(stats.totalStars);
+    }
+
+    const followersEl = document.getElementById('github-followers-count');
+    if (followersEl && typeof stats.followers === 'number') {
+        followersEl.textContent = String(stats.followers);
+    }
+
+    const ghSyncMeta = document.getElementById('gh-sync-meta');
+    if (ghSyncMeta) {
+        const parts = ['Auto-synced'];
+        if (stats.updatedAt) parts.push(`Updated ${String(stats.updatedAt).slice(0, 10)}`);
+        ghSyncMeta.textContent = parts.join(' • ');
+    }
+
+    if (Array.isArray(stats.repos) && stats.repos.length > 0 && stats.repos[0].name) {
+        renderGitHubActivity(stats.repos, `Auto-synced • @${stats.username || 'yogananda151'}`);
+    }
+
+    if (Array.isArray(stats.recentActivity)) {
+        renderGitHubRecentActivity(stats.recentActivity);
+    }
 }
 
 function refreshLeetCodeStats() {
+    renderLeetCodeRecent(liveLeetCodeStats.recentSubmissions);
     if (typeof fetch === 'undefined') return;
     fetch('./leetcode-stats.json', { cache: 'no-store' })
         .then(res => (res.ok ? res.json() : null))
@@ -1400,25 +1560,14 @@ function refreshLeetCodeStats() {
 }
 
 function refreshGitHubStats() {
-    renderGitHubActivity(FALLBACK_REPOS, false);
+    renderGitHubActivity(FALLBACK_REPOS, 'Synced Snapshot • @yogananda151');
+    renderGitHubRecentActivity(liveGitHubStats.recentActivity);
     if (typeof fetch === 'undefined') return;
 
-    const repoCountEl = document.getElementById('github-repo-count');
-    fetch('https://api.github.com/users/yogananda151')
+    fetch('./github-stats.json', { cache: 'no-store' })
         .then(res => (res.ok ? res.json() : null))
         .then(data => {
-            if (repoCountEl && data && typeof data.public_repos === 'number' && data.public_repos > 0) {
-                repoCountEl.textContent = `${data.public_repos}+`;
-            }
-        })
-        .catch(() => {});
-
-    fetch('https://api.github.com/users/yogananda151/repos?sort=updated&per_page=6')
-        .then(res => (res.ok ? res.json() : null))
-        .then(repos => {
-            if (Array.isArray(repos) && repos.length > 0 && repos[0].name) {
-                renderGitHubActivity(repos, true);
-            }
+            if (data) applyGitHubStats(data);
         })
         .catch(() => {});
 }
@@ -1650,14 +1799,24 @@ function initTerminal() {
             const ratingStr = liveLeetCodeStats.contestRating
                 ? liveLeetCodeStats.contestRating.toLocaleString('en-US')
                 : '1,749';
+            const latestAc = Array.isArray(liveLeetCodeStats.recentSubmissions) && liveLeetCodeStats.recentSubmissions.length
+                ? `\nLatest Accepted: ${liveLeetCodeStats.recentSubmissions[0].title}`
+                : '';
             printLine(
                 `LeetCode (@${liveLeetCodeStats.username}): ${liveLeetCodeStats.totalSolved} DSA Problems Solved ` +
                 `(Easy ${liveLeetCodeStats.easySolved} / Med ${liveLeetCodeStats.mediumSolved} / Hard ${liveLeetCodeStats.hardSolved}) | ` +
-                `Contest Rating: ${ratingStr}`,
+                `Contest Rating: ${ratingStr}${latestAc}`,
                 'ok'
             );
         } else if (base === 'github') {
-            printLine('GitHub: https://github.com/yogananda151 (15+ Public Repos: EvalScribe, Multi-agent-system, SEVM_OnlineVotingSystem, Spectral_Imputation, RepoForPlacements)');
+            const topRepos = (liveGitHubStats.repos || []).slice(0, 5).map(r => r.name).join(', ') ||
+                'Yoga_Portfolio, EvalScribe, Multi-agent-system, RepoForPlacements, SEVM_OnlineVotingSystem';
+            printLine(
+                `GitHub (@${liveGitHubStats.username}): ${liveGitHubStats.publicRepos} Public Repos | ` +
+                `${liveGitHubStats.totalStars} Stars | ${liveGitHubStats.followers} Followers\n` +
+                `Latest Repos: ${topRepos}`,
+                'ok'
+            );
         } else if (base === 'resume') {
             printLine('Opening Yoga_resume.pdf...', 'ok');
             window.open('Yoga_resume.pdf', '_blank', 'noopener,noreferrer');
@@ -2002,16 +2161,22 @@ function initCopilot() {
                 const ratingStr = liveLeetCodeStats.contestRating
                     ? liveLeetCodeStats.contestRating.toLocaleString('en-US')
                     : '1,749';
+                const latestSub = Array.isArray(liveLeetCodeStats.recentSubmissions) && liveLeetCodeStats.recentSubmissions.length
+                    ? ` • Latest AC: ${liveLeetCodeStats.recentSubmissions[0].title}`
+                    : '';
+                const latestRepos = (liveGitHubStats.repos || []).slice(0, 4).map(r => r.name).join(', ') ||
+                    'Yoga_Portfolio, EvalScribe, Multi-agent-system, SEVM_OnlineVotingSystem';
                 return {
                     title: 'Coding Profiles & Problem Solving',
                     text: `Active competitive programmer and open-source builder (@${liveLeetCodeStats.username}):`,
                     bullets: [
-                        `LeetCode: ${liveLeetCodeStats.totalSolved} DSA Problems Solved (Easy ${liveLeetCodeStats.easySolved} / Med ${liveLeetCodeStats.mediumSolved} / Hard ${liveLeetCodeStats.hardSolved}) • Contest Rating: ${ratingStr}`,
-                        'GitHub: 15+ Public Repositories including EvalScribe, Multi-agent-system, SEVM_OnlineVotingSystem, and neetcode-submissions.'
+                        `LeetCode: ${liveLeetCodeStats.totalSolved} DSA Problems Solved (Easy ${liveLeetCodeStats.easySolved} / Med ${liveLeetCodeStats.mediumSolved} / Hard ${liveLeetCodeStats.hardSolved}) • Contest Rating: ${ratingStr}${latestSub}`,
+                        `GitHub: ${liveGitHubStats.publicRepos} Public Repositories (${liveGitHubStats.totalStars} Stars, ${liveGitHubStats.followers} Followers) including ${latestRepos}.`
                     ],
                     actions: [
                         { label: 'View Coding Section', run: () => document.getElementById('coding').scrollIntoView({ behavior: 'smooth' }) },
-                        { label: 'LeetCode Profile', run: () => window.open('https://leetcode.com/u/yogananda151/', '_blank', 'noopener,noreferrer') }
+                        { label: 'LeetCode Profile', run: () => window.open('https://leetcode.com/u/yogananda151/', '_blank', 'noopener,noreferrer') },
+                        { label: 'GitHub Profile', run: () => window.open('https://github.com/yogananda151', '_blank', 'noopener,noreferrer') }
                     ]
                 };
             }

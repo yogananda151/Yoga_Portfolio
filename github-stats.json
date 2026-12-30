@@ -1,0 +1,101 @@
+{
+  "username": "yogananda151",
+  "publicRepos": 17,
+  "followers": 10,
+  "following": 17,
+  "totalStars": 3,
+  "repos": [
+    {
+      "name": "Yoga_Portfolio",
+      "language": "JavaScript",
+      "description": "Interactive 3D Portfolio of K Yogananda Reddy - CS & AI Engineering Student | GenAI, LLMs, Three.js",
+      "stars": 0,
+      "forks": 0,
+      "html_url": "https://github.com/yogananda151/Yoga_Portfolio",
+      "pushed_at": "2026-12-30"
+    },
+    {
+      "name": "EvalScribe",
+      "language": "Python",
+      "description": "EvalScribe: An Intelligent Framework for Automated Evaluation of Handwritten Theory Examination Answers (TrOCR + SBERT + NLI + Structured LLM + Deterministic Scoring)",
+      "stars": 0,
+      "forks": 0,
+      "html_url": "https://github.com/yogananda151/EvalScribe",
+      "pushed_at": "2026-12-24"
+    },
+    {
+      "name": "Multi-agent-system",
+      "language": "Jupyter Notebook",
+      "description": "Multi-agent system for automated chemistry question generation with knowledge graph retrieval and multimodal reasoning",
+      "stars": 2,
+      "forks": 0,
+      "html_url": "https://github.com/yogananda151/Multi-agent-system",
+      "pushed_at": "2026-11-27"
+    },
+    {
+      "name": "RepoForPlacements",
+      "language": "HTML",
+      "description": "Interactive 2026 placement prep hub with roadmaps, 200 clickable DSA problems, programming guides, CS fundamentals, an A-to-Z placement kit, curated YouTube playlists, and study resources—featuring 450+ links, searchable sections, expandable topic cards, and a responsive dark UI.",
+      "stars": 0,
+      "forks": 0,
+      "html_url": "https://github.com/yogananda151/RepoForPlacements",
+      "pushed_at": "2026-11-05"
+    },
+    {
+      "name": "SEVM_OnlineVotingSystem",
+      "language": "TypeScript",
+      "description": "Engineering project repository on GitHub.",
+      "stars": 1,
+      "forks": 0,
+      "html_url": "https://github.com/yogananda151/SEVM_OnlineVotingSystem",
+      "pushed_at": "2026-10-16"
+    },
+    {
+      "name": "neetcode-submissions",
+      "language": "Python",
+      "description": "My NeetCode.io problem submissions",
+      "stars": 0,
+      "forks": 0,
+      "html_url": "https://github.com/yogananda151/neetcode-submissions",
+      "pushed_at": "2026-10-13"
+    }
+  ],
+  "recentActivity": [
+    {
+      "type": "Create",
+      "title": "Created branch \"add-yogananda151\" in yogananda151/first-contributions",
+      "repo": "yogananda151/first-contributions",
+      "url": "https://github.com/yogananda151/first-contributions",
+      "createdAt": "2026-12-29T04:16:10Z"
+    },
+    {
+      "type": "Pull Request",
+      "title": "Merged pull request in Nishanthchowdary629/LLM-Framework-for-Chemistry-Question-Generation-with-KG-and-BN-Based-Evaluation",
+      "repo": "Nishanthchowdary629/LLM-Framework-for-Chemistry-Question-Generation-with-KG-and-BN-Based-Evaluation",
+      "url": "https://github.com/Nishanthchowdary629/LLM-Framework-for-Chemistry-Question-Generation-with-KG-and-BN-Based-Evaluation",
+      "createdAt": "2026-12-29T10:19:51Z"
+    },
+    {
+      "type": "Pull Request",
+      "title": "Merged pull request in Nishanthchowdary629/LLM-Framework-for-Chemistry-Question-Generation-with-KG-and-BN-Based-Evaluation",
+      "repo": "Nishanthchowdary629/LLM-Framework-for-Chemistry-Question-Generation-with-KG-and-BN-Based-Evaluation",
+      "url": "https://github.com/Nishanthchowdary629/LLM-Framework-for-Chemistry-Question-Generation-with-KG-and-BN-Based-Evaluation",
+      "createdAt": "2026-12-29T10:17:08Z"
+    },
+    {
+      "type": "Pull Request",
+      "title": "Opened pull request in Nishanthchowdary629/LLM-Framework-for-Chemistry-Question-Generation-with-KG-and-BN-Based-Evaluation",
+      "repo": "Nishanthchowdary629/LLM-Framework-for-Chemistry-Question-Generation-with-KG-and-BN-Based-Evaluation",
+      "url": "https://github.com/Nishanthchowdary629/LLM-Framework-for-Chemistry-Question-Generation-with-KG-and-BN-Based-Evaluation",
+      "createdAt": "2026-12-29T05:01:12Z"
+    },
+    {
+      "type": "Pull Request",
+      "title": "Merged pull request in firstcontributions/first-contributions",
+      "repo": "firstcontributions/first-contributions",
+      "url": "https://github.com/firstcontributions/first-contributions",
+      "createdAt": "2026-12-29T04:19:07Z"
+    }
+  ],
+  "updatedAt": "2026-12-30T07:18:05.090Z"
+}

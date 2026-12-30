@@ -28,6 +28,12 @@ query userPublicStats($username: String!) {
     globalRanking
     topPercentage
   }
+  recentAcSubmissionList(username: $username, limit: 5) {
+    id
+    title
+    titleSlug
+    timestamp
+  }
 }
 `;
 
@@ -56,7 +62,8 @@ function statsEqual(a, b) {
     'globalRanking',
     'profileRanking'
   ];
-  return keys.every((k) => a[k] === b[k]);
+  if (!keys.every((k) => a[k] === b[k])) return false;
+  return JSON.stringify(a.recentSubmissions || []) === JSON.stringify(b.recentSubmissions || []);
 }
 
 async function main() {
@@ -118,6 +125,15 @@ async function main() {
     return;
   }
 
+  const recentRaw = payload?.data?.recentAcSubmissionList;
+  const recentSubmissions = Array.isArray(recentRaw)
+    ? recentRaw.slice(0, 5).map((item) => ({
+        title: item.title,
+        titleSlug: item.titleSlug,
+        timestamp: Number(item.timestamp) || 0
+      }))
+    : existing?.recentSubmissions ?? [];
+
   const contest = payload?.data?.userContestRanking;
   const nextStats = {
     username: matchedUser.username || USERNAME,
@@ -130,6 +146,7 @@ async function main() {
     topPercentage: contest?.topPercentage ? Number(contest.topPercentage) : existing?.topPercentage ?? null,
     globalRanking: contest?.globalRanking ?? existing?.globalRanking ?? null,
     profileRanking: matchedUser?.profile?.ranking ?? existing?.profileRanking ?? null,
+    recentSubmissions,
     updatedAt: new Date().toISOString()
   };
 

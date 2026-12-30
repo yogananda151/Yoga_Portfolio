@@ -9,5 +9,32 @@
   "topPercentage": 11.02,
   "globalRanking": 97102,
   "profileRanking": 549567,
-  "updatedAt": "2026-12-30T06:30:49.171Z"
+  "recentSubmissions": [
+    {
+      "title": "Maximum Profit from Valid Topological Order in DAG",
+      "titleSlug": "maximum-profit-from-valid-topological-order-in-dag",
+      "timestamp": 1798543712
+    },
+    {
+      "title": "Minimum Lights to Illuminate a Road",
+      "titleSlug": "minimum-lights-to-illuminate-a-road",
+      "timestamp": 1798478282
+    },
+    {
+      "title": "Traffic Signal Color",
+      "titleSlug": "traffic-signal-color",
+      "timestamp": 1798341408
+    },
+    {
+      "title": "Permutation Difference Between Two Strings II",
+      "titleSlug": "permutation-difference-between-two-strings-ii",
+      "timestamp": 1798339663
+    },
+    {
+      "title": "Maximum Reachable Level",
+      "titleSlug": "maximum-reachable-level",
+      "timestamp": 1798339539
+    }
+  ],
+  "updatedAt": "2026-12-30T07:18:03.911Z"
 }

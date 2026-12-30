@@ -1,4 +1,4 @@
-name: Update LeetCode Stats
+name: Update LeetCode & GitHub Stats
 
 on:
   schedule:
@@ -9,7 +9,7 @@ permissions:
   contents: write
 
 jobs:
-  sync-leetcode:
+  sync-stats:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -23,14 +23,19 @@ jobs:
       - name: Fetch public LeetCode stats
         run: node scripts/update-leetcode.mjs
 
+      - name: Fetch public GitHub stats
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/update-github.mjs
+
       - name: Commit and push updated stats
         run: |
-          if [ -n "$(git status --porcelain leetcode-stats.json)" ]; then
+          if [ -n "$(git status --porcelain leetcode-stats.json github-stats.json)" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add leetcode-stats.json
-            git commit -m "chore: auto-update LeetCode stats"
+            git add leetcode-stats.json github-stats.json
+            git commit -m "chore: auto-update LeetCode & GitHub stats"
             git push
           else
-            echo "No LeetCode stat changes to commit."
+            echo "No LeetCode or GitHub stat changes to commit."
           fi
