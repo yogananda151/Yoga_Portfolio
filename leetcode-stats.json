@@ -1,7 +1,7 @@
 {
   "username": "yogananda151",
-  "totalSolved": 296,
-  "easySolved": 146,
+  "totalSolved": 297,
+  "easySolved": 147,
   "mediumSolved": 117,
   "hardSolved": 33,
   "contestRating": 1749,
@@ -10,6 +10,11 @@
   "globalRanking": 97102,
   "profileRanking": 547276,
   "recentSubmissions": [
+    {
+      "title": "Find Center of Star Graph",
+      "titleSlug": "find-center-of-star-graph",
+      "timestamp": 1798687265
+    },
     {
       "title": "Kth Distinct String in an Array",
       "titleSlug": "kth-distinct-string-in-an-array",
@@ -29,12 +34,7 @@
       "title": "Traffic Signal Color",
       "titleSlug": "traffic-signal-color",
       "timestamp": 1798341408
-    },
-    {
-      "title": "Permutation Difference Between Two Strings II",
-      "titleSlug": "permutation-difference-between-two-strings-ii",
-      "timestamp": 1798339663
     }
   ],
-  "updatedAt": "2026-12-30T18:56:31.524Z"
+  "updatedAt": "2026-12-31T04:40:26.071Z"
 }
