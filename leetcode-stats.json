@@ -1,15 +1,20 @@
 {
   "username": "yogananda151",
-  "totalSolved": 297,
-  "easySolved": 147,
+  "totalSolved": 298,
+  "easySolved": 148,
   "mediumSolved": 117,
   "hardSolved": 33,
   "contestRating": 1749,
   "attendedContests": 4,
   "topPercentage": 11.02,
   "globalRanking": 97102,
-  "profileRanking": 542527,
+  "profileRanking": 540354,
   "recentSubmissions": [
+    {
+      "title": "First Bad Version",
+      "titleSlug": "first-bad-version",
+      "timestamp": 1798782327
+    },
     {
       "title": "Find Center of Star Graph",
       "titleSlug": "find-center-of-star-graph",
@@ -29,12 +34,7 @@
       "title": "Minimum Lights to Illuminate a Road",
       "titleSlug": "minimum-lights-to-illuminate-a-road",
       "timestamp": 1798478282
-    },
-    {
-      "title": "Traffic Signal Color",
-      "titleSlug": "traffic-signal-color",
-      "timestamp": 1798341408
     }
   ],
-  "updatedAt": "2026-12-31T13:45:37.060Z"
+  "updatedAt": "2027-01-01T14:20:22.562Z"
 }
