@@ -11,6 +11,11 @@
   "profileRanking": 540354,
   "recentSubmissions": [
     {
+      "title": "Second Largest Digit in a String",
+      "titleSlug": "second-largest-digit-in-a-string",
+      "timestamp": 1798859046
+    },
+    {
       "title": "First Bad Version",
       "titleSlug": "first-bad-version",
       "timestamp": 1798782327
@@ -29,12 +34,7 @@
       "title": "Maximum Profit from Valid Topological Order in DAG",
       "titleSlug": "maximum-profit-from-valid-topological-order-in-dag",
       "timestamp": 1798543712
-    },
-    {
-      "title": "Minimum Lights to Illuminate a Road",
-      "titleSlug": "minimum-lights-to-illuminate-a-road",
-      "timestamp": 1798478282
     }
   ],
-  "updatedAt": "2027-01-01T23:07:17.765Z"
+  "updatedAt": "2027-01-02T04:27:50.907Z"
 }
