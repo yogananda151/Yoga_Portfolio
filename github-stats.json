@@ -1,10 +1,19 @@
 {
   "username": "yogananda151",
-  "publicRepos": 17,
+  "publicRepos": 18,
   "followers": 10,
   "following": 17,
-  "totalStars": 3,
+  "totalStars": 4,
   "repos": [
+    {
+      "name": "dubdub-crossword-engine",
+      "language": "Python",
+      "description": "Self-improving multi-agent daily news crossword engine for the dubdub AI Engineer assignment",
+      "stars": 1,
+      "forks": 0,
+      "html_url": "https://github.com/yogananda151/dubdub-crossword-engine",
+      "pushed_at": "2027-01-02"
+    },
     {
       "name": "Yoga_Portfolio",
       "language": "JavaScript",
@@ -12,7 +21,7 @@
       "stars": 0,
       "forks": 0,
       "html_url": "https://github.com/yogananda151/Yoga_Portfolio",
-      "pushed_at": "2027-01-01"
+      "pushed_at": "2027-01-02"
     },
     {
       "name": "EvalScribe",
@@ -49,18 +58,16 @@
       "forks": 0,
       "html_url": "https://github.com/yogananda151/SEVM_OnlineVotingSystem",
       "pushed_at": "2026-10-16"
-    },
-    {
-      "name": "neetcode-submissions",
-      "language": "Python",
-      "description": "My NeetCode.io problem submissions",
-      "stars": 0,
-      "forks": 0,
-      "html_url": "https://github.com/yogananda151/neetcode-submissions",
-      "pushed_at": "2026-10-13"
     }
   ],
   "recentActivity": [
+    {
+      "type": "Push",
+      "title": "Pushed 1 commit to yogananda151/dubdub-crossword-engine (main)",
+      "repo": "yogananda151/dubdub-crossword-engine",
+      "url": "https://github.com/yogananda151/dubdub-crossword-engine",
+      "createdAt": "2027-01-02T07:21:14Z"
+    },
     {
       "type": "Push",
       "title": "Pushed 1 commit to yogananda151/Yoga_Portfolio (main)",
@@ -88,14 +95,7 @@
       "repo": "yogananda151/first-contributions",
       "url": "https://github.com/yogananda151/first-contributions",
       "createdAt": "2026-12-29T04:16:10Z"
-    },
-    {
-      "type": "Pull Request",
-      "title": "Merged pull request in Nishanthchowdary629/LLM-Framework-for-Chemistry-Question-Generation-with-KG-and-BN-Based-Evaluation",
-      "repo": "Nishanthchowdary629/LLM-Framework-for-Chemistry-Question-Generation-with-KG-and-BN-Based-Evaluation",
-      "url": "https://github.com/Nishanthchowdary629/LLM-Framework-for-Chemistry-Question-Generation-with-KG-and-BN-Based-Evaluation",
-      "createdAt": "2026-12-29T10:19:51Z"
     }
   ],
-  "updatedAt": "2027-01-01T23:07:18.360Z"
+  "updatedAt": "2027-01-02T12:53:40.285Z"
 }
